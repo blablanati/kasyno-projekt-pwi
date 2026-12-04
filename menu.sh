@@ -19,6 +19,7 @@ EOF
    |  1)  Blackjack             |
    |  2)  Ruletka               |
    |  3)  Orzel i reszka        |
+   |  4)  Plinko                |
    |  0)  Quit                  |
    +----------------------------+
 EOF
@@ -27,6 +28,7 @@ EOF
     1) echo "Blackjack coming soon..."; sleep 2 ;;
     2) echo "Roulette coming soon...";  sleep 2 ;;
     3) ./szablon ;;
+    4) ./plinko ;;
     0) echo "Thanks for playing!"; exit 0 ;;
     *) echo "Invalid choice."; sleep 2 ;;
   esac
