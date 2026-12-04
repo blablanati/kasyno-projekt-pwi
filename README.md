@@ -89,7 +89,7 @@ chmod +x menu.sh
 | Gra | Autor |
 |---|---|
 | Orzeł i reszka(szablon) | Natalia |
-| Blackjack / oczko | S_Ostalski |
+| Blackjack / oczko | S_Ostalecki |
 | Poker | Krystian |
 | Plinko | Szymon |
 | Ruletka | Krysia |
@@ -103,7 +103,7 @@ chmod +x menu.sh
 - [ ] Dodatkowy review szablonu (MG)
 - [ ] Blackjack (SO)
 - [ ] Poker (Krystian)
-- [ ] Plinko (Szymon2)
+- [ ] Plinko (Szymon1)
 - [ ] Ruletka (Krysia)
 
 ---
