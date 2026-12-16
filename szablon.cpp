@@ -12,6 +12,17 @@ const Pieniadze MIN_STAWKA=10;
 const Pieniadze BILANS_PO_RESECIE=1000;
 const string PLIK="bilans.txt";
 
+// Klawisze ucieczki (ANSI)
+const string RESET="\033[0m";
+const string CLEAR="\033[H\033[2J";
+const string BOLD="\033[1m";
+const string DIM="\033[2m";
+const string RED="\033[31m";
+const string GREEN="\033[32m";
+const string YELLOW="\033[33m";
+const string MAGENTA="\033[35m";
+const string CYAN="\033[36m";
+
 Pieniadze dodaj(Pieniadze a, Pieniadze b){
     if(a>LIMIT-b){
         throw overflow_error("Przekroczono limit pieniędzy.");
@@ -76,7 +87,7 @@ void zapiszBilans(Pieniadze bilans){
     }
 }
 Pieniadze wczytajStawke(Pieniadze bilans){
-    cout<<"\nTwój bilans: "<<bilans<<"\nPodaj stawkę (minimum "<<MIN_STAWKA<< ", 0 = wyjście): ";
+    cout<<"\n"<<BOLD<<"Twój bilans: "<<GREEN<<bilans<<RESET<<"\nPodaj stawkę (minimum "<<YELLOW<<MIN_STAWKA<<RESET<< ", 0 = wyjście): ";
     string tekst;
     if(!getline(cin,tekst)){
         return 0;
@@ -99,7 +110,7 @@ int losuj(mt19937_64& generator, int minimum, int maksimum){
 }
 
 int wczytajLiczbe(int minimum, int maksimum){
-    cout<<"Wybierz liczbę od "<<minimum<<" do "<<maksimum<<": ";
+    cout<<"Wybierz liczbę od "<<CYAN<<minimum<<RESET<<" do "<<CYAN<<maksimum<<RESET<<": ";
     string tekst;
     if (!getline(cin, tekst)) {
         throw runtime_error("Nie udało się odczytać wyboru.");
@@ -113,23 +124,23 @@ int wczytajLiczbe(int minimum, int maksimum){
 }
 
 Pieniadze zagraj(Pieniadze stawka, mt19937_64& generator) {
-    cout<<"\n=== RZUT MONETA ===\n";
-    cout<<"1 - Orzel\n2 - Reszka\n";
+    cout<<CLEAR<<BOLD<<MAGENTA<<"=== RZUT MONETA ==="<<RESET<<"\n";
+    cout<<YELLOW<<"1"<<RESET<<" - Orzel\n"<<YELLOW<<"2"<<RESET<<" - Reszka\n";
 
     int wybor=wczytajLiczbe(1,2);
     int wynik=losuj(generator,1,2);
 
-    cout<<"Wypadło: "<<(wynik==1?"Orzeł":"Reszka")<<'\n';
+    cout<<"Wypadło: "<<BOLD<<CYAN<<(wynik==1?"Orzeł":"Reszka")<<RESET<<'\n';
 
     if(wybor==wynik){
-        cout<<"Wygrana!\n";
+        cout<<BOLD<<GREEN<<"Wygrana!"<<RESET<<"\n";
         if(stawka>LIMIT/2){
             throw overflow_error("Wygrana przekracza limit.");
         }
         return stawka*2;
     }
 
-    cout<<"Przegrana!\n";
+    cout<<BOLD<<RED<<"Przegrana!"<<RESET<<"\n";
     return 0;
 }
 
@@ -143,7 +154,7 @@ int main(){
             break;
         }
         catch (const exception& blad){
-            cout<<blad.what()<<"\nPopraw "<<PLIK<<" i naciśnij Enter (q = wyjście): ";
+            cout<<RED<<blad.what()<<RESET<<"\nPopraw "<<PLIK<<" i naciśnij Enter (q = wyjście): ";
         }
 
         string odpowiedz;
@@ -155,17 +166,17 @@ int main(){
     random_device zrodloLosowosci;
     mt19937_64 generator(zrodloLosowosci());
 
-    cout<<"\n=== Orzeł i reszka ===\n";
+    cout<<CLEAR<<BOLD<<MAGENTA<<"=== Orzeł i reszka ==="<<RESET<<"\n";
 
     while (true){
         if(bilans<MIN_STAWKA){
-            cout<<"\nZostało Ci za mało na minimalną stawkę. Bilans zostaje zresetowany do "<<BILANS_PO_RESECIE<<". Pozdrawiam.\n";
+            cout<<"\n"<<YELLOW<<"Zostało Ci za mało na minimalną stawkę. Bilans zostaje zresetowany do "<<BILANS_PO_RESECIE<<". Pozdrawiam."<<RESET<<"\n";
             bilans=BILANS_PO_RESECIE;
             try {
                 zapiszBilans(bilans);
             }
             catch (const exception& blad) {
-                cout<<"Nie udało się zapisać resetu: "<<blad.what()<<'\n';
+                cout<<RED<<"Nie udało się zapisać resetu: "<<blad.what()<<RESET<<'\n';
             }
         }
         try{
@@ -180,24 +191,24 @@ int main(){
             zapiszBilans(nowyBilans);
             bilans=nowyBilans;
 
-            cout<<"Nowy bilans:"<<bilans<<'\n';
+            cout<<"Nowy bilans:"<<BOLD<<GREEN<<bilans<<RESET<<'\n';
         }
         catch (const overflow_error&){
-            cout<<"Bilans zostaje zresetowany do "<<BILANS_PO_RESECIE<<". Pozdrawiam.\n";
+            cout<<YELLOW<<"Bilans zostaje zresetowany do "<<BILANS_PO_RESECIE<<". Pozdrawiam."<<RESET<<"\n";
             bilans=BILANS_PO_RESECIE;
             try {
                 zapiszBilans(bilans);
             }
             catch (const exception& blad) {
-                cout<<"Nie udało się zapisać resetu: "<<blad.what()<<'\n';
+                cout<<RED<<"Nie udało się zapisać resetu: "<<blad.what()<<RESET<<'\n';
             }
         }
         catch (const exception& blad) {
-            cout<<"\nBłąd: "<<blad.what()<<'\n';
-            cout<<"Runda anulowana. Spróbuj jeszcze raz.\n";
+            cout<<"\n"<<BOLD<<RED<<"Błąd: "<<RESET<<RED<<blad.what()<<RESET<<'\n';
+            cout<<DIM<<"Runda anulowana. Spróbuj jeszcze raz."<<RESET<<"\n";
         }
     }
 
-    cout<<"\nKoniec gry. Bilans: "<<bilans<<'\n'; 
+    cout<<"\n"<<BOLD<<"Koniec gry. Bilans: "<<GREEN<<bilans<<RESET<<'\n'; 
     return 0;
 }
