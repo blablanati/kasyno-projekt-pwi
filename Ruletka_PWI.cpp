@@ -90,21 +90,30 @@ void zapiszBilans(Pieniadze bilans) {
     }
 }
 Pieniadze wczytajStawke(Pieniadze bilans) {
-    cout << "\nTwoj bilans: " << bilans << "\nPodaj stawke (minimum " << MIN_STAWKA << ", 0 = wyjscie): ";
-    string tekst;
-    if (!getline(cin, tekst)) {
-        return 0;
-    }
-    Pieniadze stawka = tekstNaLiczbe(tekst);
+    while (true) {
+        cout << "\nTwoj bilans: " << bilans << "\nPodaj stawke, którą chcesz grać w ruletkę (minimum " << MIN_STAWKA << ", 0 = wyjscie): ";
+        string tekst;
+        if (!getline(cin, tekst)) {
+            return 0; // Koniec strumienia (EOF)
+        }
+        try {
+            Pieniadze stawka = tekstNaLiczbe(tekst);
 
-    if (stawka == 0) return 0;
-    if (stawka < MIN_STAWKA) {
-        throw runtime_error("Minimalna stawka to " + to_string(MIN_STAWKA) + ".");
+            if (stawka == 0) return 0;
+            if (stawka < MIN_STAWKA) {
+                cout << "Blad: Minimalna stawka to " << MIN_STAWKA << ".\n";
+                continue;
+            }
+            if (stawka > bilans) {
+                cout << "Blad: Nie masz tyle pieniedzy.\n";
+                continue;
+            }
+            return stawka;
+        }
+        catch (const exception&) {
+            cout << "Blad: Podaj poprawna liczbe.\n";
+        }
     }
-    if (stawka > bilans) {
-        throw runtime_error("Nie masz tyle pieniedzy.");
-    }
-    return stawka;
 }
 int losuj(mt19937_64& generator, int minimum, int maksimum) {
     uniform_int_distribution<int> rozklad(minimum, maksimum);
@@ -118,7 +127,7 @@ void plansza()
     cout << "  |   |-----c2-----c4-----c6-----c8----c10----c12----c14----c16----c18----c20----c22------|" << endl;
     cout << "  | 0 |   2  |   5  |   8  |  11  |  14  |  17  |  20  |  23  |  26  |  29  |  32  |  35  |  Kolumna (2)" << endl;
     cout << "  |   |-----c1-----c3-----c5-----c7-----c9----c11----c13----c15----c17----c19----c21------|" << endl;
-    cout << "   \\ |   1  |   4  |   7  |  10  |  13  |  16  |  19  |  22  |  25  |  28  |  31  |  34  |  Kolumna (3)" << endl;
+    cout << "   \\  |   1  |   4  |   7  |  10  |  13  |  16  |  19  |  22  |  25  |  28  |  31  |  34  |  Kolumna (3)" << endl;
     cout << "    \\------------------------------------------------------------------------------------+" << endl;
     cout << "      |      Tuzin (1): 1-12      |      Tuzin (2): 13-24     |      Tuzin (3): 25-36     |" << endl;
     cout << "      |   1 to 18   |    EVEN     |      RED    |    BLACK    |      ODD    |   19 to 36  |" << endl;
@@ -151,6 +160,15 @@ Pieniadze Mnoznik(string zaklad, Pieniadze stawka) {
 	else if (zaklad == "B3") { //corner
 		return 8 * stawka;
 	}
+    else if (zaklad == "B4") { //pary
+        return 5 * stawka;
+    }
+	else if (zaklad == "B5") { //street
+		return 11 * stawka;
+	}
+	else if (zaklad == "B6") { //six line
+		return 5 * stawka;
+	}
     return 0;
 }
 Pieniadze MinStawka(string typ) {
@@ -170,6 +188,9 @@ void MenuRuletka()
     cout << "   |  5) Tuziny (1-12 / 13-24 / 25-36)  [2:1]  |" << endl;
     cout << "   |     lub Kolumny (1, 2 lub 3)       [2:1]  |" << endl;
     cout << "   |  6) Cztery liczby (Corner)         [8:1]  |" << endl;
+    cout << "   |  7) Dwie liczby (Pary)             [5:1]  |" << endl;
+    cout << "   |  8) Trzy liczby (Street)           [11:1] |" << endl;
+    cout << "   |  9) Sześć liczb (Six line)         [5:1]  |" << endl;
     cout << "   +-------------------------------------------+" << endl;
     cout << "Aby zakończyć grę, przy wpisywaniu ilości zakładów wpisz 0." << endl;
     cout << endl;
@@ -177,7 +198,7 @@ void MenuRuletka()
 void PowitanieRuletka()
 {
     cout << "\n======= Ruletka =======\n";
-    cout << "Witaj w grze Ruletka! Jestem Krysia i będę dzisiaj Twoim prowadzącym! Wpisz proszę swój pseudonim i zaczynajmy!" << endl;
+    cout << "Witaj w grze Ruletka! Jestem Krysia i będę dzisiaj Twoim krupierem! Wpisz proszę swój pseudonim i zaczynajmy!" << endl;
     string pseudonim;
     cin >> pseudonim;
 }
@@ -200,6 +221,15 @@ string rodzaj_zakladu(string typ) {
     else if (typ == "6") {
         return "B3";
     }
+    else if (typ == "7") {
+        return "B4";
+    }
+	else if (typ == "8") {
+        return "B5";
+	}
+	else if (typ == "9") {
+		return "B6";
+	}
     return "";
 }
 int kolumna(int liczba) {
@@ -263,6 +293,49 @@ vector<string> Corner(int liczba) {
     }
     return trafione;
 }
+bool para(int wylosowana, int a, int b) {
+    if (wylosowana == 0) {
+        if (a > b){
+            swap(a, b);
+        }
+        return (a == 0 && (b == 1 || b == 2 || b == 3));
+    }
+    if (a > b) {
+        swap(a, b);
+    }
+    vector<pair<int, int>> poprawnePary = {
+        { 0, 1 },{ 0, 2 },{ 0, 3 },
+        { 1, 2 },{ 2, 3 },{ 1, 4 },{ 2, 5 },{ 3, 6 },
+        { 4, 5 },{ 5, 6 },{ 4, 7 },{ 5, 8 },{ 6, 9 },
+        { 7, 8 },{ 8, 9 },{ 7, 10 },{ 8, 11 },{ 9, 12 },
+        { 10, 11 },{ 11, 12 },{ 10, 13 },{ 11, 14 },{ 12, 15 },
+        { 13, 14 },{ 14, 15 },{ 13, 16 },{ 14, 17 },{ 15, 18 },
+        { 16, 17 },{ 17, 18 },{ 16, 19 },{ 17, 20 },{ 18, 21 },
+        { 19, 20 },{ 20, 21 },{ 19, 22 },{ 20, 23 },{ 21, 24 },
+        { 22, 23 },{ 23, 24 },{ 22, 25 },{ 23, 26 },{ 24, 27 },
+        { 25, 26 },{ 26, 27 },{ 25, 28 },{ 26, 29 },{ 27, 30 },
+        { 28, 29 },{ 29, 30 },{ 28, 31 },{ 29, 32 },{ 30, 33 },
+        { 31, 32 },{ 32, 33 },{ 31, 34 },{ 32, 35 },{ 33, 36 },
+        { 34, 35 },{ 35, 36 }
+    };
+    return (wylosowana == a || wylosowana == b);
+}
+int street(int liczba) {
+    if (liczba < 1 || liczba > 36) {
+        return 0;
+    }
+    return (liczba - 1) / 3 + 1; // Zwraca numer rzędu od 1 (dla 1-3) do 12 (dla 34-36)
+}
+bool sixLine(int pierwsza, int wylosowana) {
+    if (wylosowana < 1 || wylosowana > 36) {
+        return false;
+    }
+
+    if (pierwsza < 1 || pierwsza > 31 || pierwsza % 3 != 1) {
+        return false;
+    }
+    return (wylosowana >= pierwsza && wylosowana <= pierwsza + 5);
+}
 bool WygranaDla(int WylosowanaLiczba, int PodanaLiczba, string typ) {
     if (typ == "A1") {
         string wybranyKolor;
@@ -288,14 +361,23 @@ bool WygranaDla(int WylosowanaLiczba, int PodanaLiczba, string typ) {
             return false;
         }
     }
-	if (typ == "A3") {
-		if (((WylosowanaLiczba <= 18 and PodanaLiczba == 1) or (WylosowanaLiczba >= 19 and PodanaLiczba == 2)) && WylosowanaLiczba != 0) {
+    if (typ == "A3") {
+        if (((WylosowanaLiczba <= 18 and PodanaLiczba == 1) or (WylosowanaLiczba >= 19 and PodanaLiczba == 2)) && WylosowanaLiczba != 0) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+    if (typ == "A4")
+    {
+		if (street(PodanaLiczba) == street(WylosowanaLiczba) && WylosowanaLiczba != 0) {
 			return true;
 		}
 		else {
 			return false;
 		}
-	}
+    }
     if (typ == "B1") {
         if (WylosowanaLiczba == PodanaLiczba) {
             return true;
@@ -334,11 +416,24 @@ bool WygranaDla(int WylosowanaLiczba, int PodanaLiczba, string typ) {
             return false;
         }
     }
+	if (typ == "B4") {
+        return (para(WylosowanaLiczba, PodanaLiczba, PodanaLiczba + 1) || para(WylosowanaLiczba, PodanaLiczba, PodanaLiczba + 3));
+	}
+    if (typ == "B6") {
+        if (WylosowanaLiczba < 1 || WylosowanaLiczba > 36) {
+            return false;
+        }
+
+        if (PodanaLiczba < 1 || PodanaLiczba > 31 || PodanaLiczba % 3 != 1) {
+            return false;
+        }
+        return (WylosowanaLiczba >= PodanaLiczba && WylosowanaLiczba <= PodanaLiczba + 5);
+    }
     return false;
 }
 Pieniadze zagrajWRuletke(Pieniadze stawka, mt19937_64& generator)
 {
-    static bool pierwszeWejscie = true; //zachowuje wartość między wywołaniami funckji
+    static bool pierwszeWejscie = true; //zachowuje wartość między wywołaniami funkcji
     if (pierwszeWejscie) {
         PowitanieRuletka();
         pierwszeWejscie = false;
@@ -373,13 +468,8 @@ Pieniadze zagrajWRuletke(Pieniadze stawka, mt19937_64& generator)
         while (cin.fail()) {
             cin.clear();
             cin.ignore(10000, '\n');
-            cout << "Błędna stawka! Wpisz liczbę: " << endl;
-            cin >> kwota;
-        }
-        while (kwota > pulaRundy) {
-            cout << "Nie masz wystarczająco pieniędzy na ten zakład. Twój bilans to: " << pulaRundy << endl;
-            cout << "Podaj ponownie stawkę: " << endl;
-            cin >> kwota;
+            cout << "Błędny format! Podaj ponownie [typ zakładu] [stawka]: ";
+            cin >> typ >> kwota;
         }
         typ = rodzaj_zakladu(typ);
         while (cin.fail() or typ == "" or kwota > pulaRundy or kwota < MinStawka(typ)) {
@@ -400,7 +490,6 @@ Pieniadze zagrajWRuletke(Pieniadze stawka, mt19937_64& generator)
             cin >> typ >> kwota;
             typ = rodzaj_zakladu(typ);
         }
-
         while (kwota < MinStawka(typ)) {
             cout << "Stawka jest zbyt niska. Minimalna stawka dla tego zakładu to: " << MinStawka(typ) << endl;
             cout << "Podaj ponownie stawkę: " << endl;
@@ -415,6 +504,8 @@ Pieniadze zagrajWRuletke(Pieniadze stawka, mt19937_64& generator)
             cout << "Dla koloru (Czerwony = 1, Czarny = 2): ";
             cin >> wybory[i];
             while (cin.fail() or (wybory[i] != 1 and wybory[i] != 2)) {
+                cin.clear();             
+                cin.ignore(10000, '\n');
                 cout << "Niepoprawny wybór. Proszę wpisać jeszcze raz." << endl;
                 cin >> wybory[i];
             }
@@ -423,6 +514,8 @@ Pieniadze zagrajWRuletke(Pieniadze stawka, mt19937_64& generator)
             cout << "Dla parzystości (Parzyste = 1, Nieparzyste = 2): ";
             cin >> wybory[i];
             while (cin.fail() or (wybory[i] != 1 and wybory[i] != 2)) {
+                cin.clear();            
+                cin.ignore(10000, '\n');
                 cout << "Niepoprawny wybór. Proszę wpisać jeszcze raz." << endl;
                 cin >> wybory[i];
             }
@@ -431,6 +524,8 @@ Pieniadze zagrajWRuletke(Pieniadze stawka, mt19937_64& generator)
             cout << "Dla przedziału ([1-18] = 1, [19-36] = 2): ";
             cin >> wybory[i];
             while (cin.fail() or (wybory[i] != 1 and wybory[i] != 2)) {
+                cin.clear();           
+                cin.ignore(10000, '\n');
                 cout << "Niepoprawny wybór. Proszę wpisać jeszcze raz." << endl;
                 cin >> wybory[i];
             }
@@ -439,6 +534,8 @@ Pieniadze zagrajWRuletke(Pieniadze stawka, mt19937_64& generator)
             cout << "Podaj konkretną liczbę: ";
             cin >> wybory[i];
             while (cin.fail() or wybory[i] < 0 or wybory[i] > 36 ) {
+                cin.clear();              
+                cin.ignore(10000, '\n');
                 cout << "Niepoprawny wybór. Proszę wpisać jeszcze raz." << endl;
                 cin >> wybory[i];
             }
@@ -447,6 +544,8 @@ Pieniadze zagrajWRuletke(Pieniadze stawka, mt19937_64& generator)
             cout << "Podaj odpowiednio 1 - Tuzin (1), 2 - Tuzin (2), 3 - Tuzin (3), 4 - Kolumna (1), 5 - Kolumna (2), 6 - Kolumna (3): ";
             cin >> wybory[i];
             while (cin.fail() or wybory[i] < 1 or wybory[i] > 6) {
+                cin.clear();            
+                cin.ignore(10000, '\n');
                 cout << "Niepoprawny wybór. Proszę wpisać jeszcze raz." << endl;
                 cin >> wybory[i];
             }
@@ -461,7 +560,36 @@ Pieniadze zagrajWRuletke(Pieniadze stawka, mt19937_64& generator)
                 cin >> wybory[i];
             }
         }
-		
+        if (typ == "B4") {
+			cout << "Dla Pary podaj pierwszą liczbę z pary (0-35): ";
+			cin >> wybory[i];
+			while (cin.fail() or wybory[i] < 0 or wybory[i] > 35) {
+				cin.clear();
+				cin.ignore(10000, '\n');
+				cout << "Niepoprawny wybór. Proszę wpisać samą liczbę z przedziału 0-35: ";
+				cin >> wybory[i];
+			}
+        }
+        if (typ == "B5") {
+            cout << "Dla Street podaj pierwsza liczbe z rzedu (1, 4, 7, ..., 34): ";
+            cin >> wybory[i];
+            while (cin.fail() or wybory[i] < 1 or wybory[i] > 34 or wybory[i] % 3 != 1) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Niepoprawny wybor. Podaj liczbe z poczatku rzedu (1-34): ";
+                cin >> wybory[i];
+            }
+        }
+        if (typ == "B6") {
+            cout << "Dla Six Line podaj pierwsza liczbe z dwoch rzedow (1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31)"<< endl;
+            cin >> wybory[i];
+            while (cin.fail() or wybory[i] < 1 or wybory[i] > 31 or wybory[i] % 3 != 1) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Niepoprawny wybor. Podaj liczbe z poczatku Six Line: ";
+                cin >> wybory[i];
+            }
+        }
         
     }
     cin.ignore(10000, '\n'); //Czyszczenie znaku nowej linii z bufora cin przed powrotem do main()
@@ -494,11 +622,9 @@ Pieniadze zagrajWRuletke(Pieniadze stawka, mt19937_64& generator)
         pulaRundy = dodaj(pulaRundy, wygrana);
         cout << "Gratulacje! Twój nowy bilans to: $" << dodaj(pulaRundy, wygrana) << endl;
     }
-    zapiszBilans(pulaRundy);
     cout << "Dziękujemy za grę! Twój bilans wynosi: " << pulaRundy << endl;
     return pulaRundy;
 }
-
 int main()
 {
     SetConsoleCP(1250);
@@ -520,8 +646,6 @@ int main()
     } 
     random_device zrodloLosowosci;
     mt19937_64 generator(zrodloLosowosci());
-	
-    
     while (true) {
         if (bilans < MIN_STAWKA) {
             cout << "\n" << YELLOW << "Zostało Ci za mało na minimalną stawkę. Bilans zostaje zresetowany do " << BILANS_PO_RESECIE << ". Pozdrawiam." << RESET << "\n";
@@ -536,8 +660,6 @@ int main()
         try {
             Pieniadze stawka = wczytajStawke(bilans);
             if (stawka == 0) break;
-
-            // Gramy na kopii bilansu. Zmieniamy prawdziwy bilans dopiero po zapisie.
             Pieniadze nowyBilans = odejmij(bilans, stawka);
             Pieniadze wyplata = zagrajWRuletke(stawka, generator);
             nowyBilans = dodaj(nowyBilans, wyplata);
@@ -562,6 +684,5 @@ int main()
             cout << DIM << "Runda anulowana. Spróbuj jeszcze raz." << RESET << "\n";
         }
     }
-    zagrajWRuletke(bilans, generator);
 	return 0;
 }
