@@ -219,6 +219,7 @@ void MenuRuletkaEuropa()
     cout << "   |  9) Sześć liczb (Six line)         [5:1]  |" << endl;
     cout << "   +-------------------------------------------+" << endl;
     cout << "Aby zakończyć grę, przy wpisywaniu ilości zakładów wpisz 0." << endl;
+    cout << "Zakłady wpisuj w formacie [typ] [stawka]" << endl;
     cout << RESET;
     cout << endl;
 }
@@ -443,7 +444,6 @@ bool WygranaDlaEuropa(int WylosowanaLiczba, pair<int, int> Wybor, string typ) {
     }
     return false;
 }
-
 void banerKolorEuropa()
 {
     const string SZARY_POLE = "\033[38;2;125;125;125m";
@@ -573,7 +573,7 @@ void banerSixLineEuropa()
     cout << R"(                 +-------+-------+     * Podaj lewą dolną liczbę       )" << '\n';
     cout << R"(                 |  [2]  |  [5]  |       (np. dla 1..6 wpisz: 1)       )" << '\n';
     cout << R"(                 +-------+-------+     * Wygrana: [ 5:1 ]              )" << '\n';
-    cout << R"(                 |  [1]  )" << YELLOW << "( )" << MAGENTA << R"(  [4]  |                                     )" << '\n';
+    cout << R"(                 |  [1]  )" << YELLOW << "()" << MAGENTA << R"( [4]  |                                     )" << '\n';
     cout << R"(                 '-------'-------'                                     )" << '\n';
     cout << RESET << '\n';
 }
