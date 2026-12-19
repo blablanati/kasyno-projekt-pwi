@@ -10,6 +10,7 @@
 #include <thread>
 #include <chrono>
 #include <windows.h>
+#include <cctype>
 using namespace std;
 using Pieniadze = unsigned long long;
 const Pieniadze LIMIT = 1000000000000ULL;
@@ -52,7 +53,6 @@ const string UKRYJ = "\033[? 25h";
 //alternatywny ekran
 const string NOWY = "\033[? 1049h";
 const string WROC = "\033[? 1049l";
-//Dodać wersję amerykańską i animacje ruletki
 
 Pieniadze dodaj(Pieniadze a, Pieniadze b) {
     if (a > LIMIT - b) {
@@ -146,154 +146,146 @@ int losuj(mt19937_64& generator, int minimum, int maksimum) {
     return rozklad(generator);
 }
 
-void PlanszaEuropa()
-{
-    cout << RESET;
-    cout << BRAZOWY << "    /-------------------------------------------------------------------------------------+" << RESET << endl;
-    cout << BRAZOWY << "   /  |" << RED << "   3  " << BRAZOWY << "|" << SZARY << "   6  " << BRAZOWY << "|" << RED << "   9  " << BRAZOWY << "|" << RED << "  12  " << BRAZOWY << "|" << SZARY << "  15  " << BRAZOWY << "|" << RED << "  18  " << BRAZOWY << "|" << RED << "  21  " << BRAZOWY << "|" << SZARY << "  24  " << BRAZOWY << "|" << RED << "  27  " << BRAZOWY << "|" << RED << "  30  " << BRAZOWY << "|" << SZARY << "  33  " << BRAZOWY << "|" << RED << "  36  " << BRAZOWY << "|" << RESET << "  Kolumna (1)" << endl;
-    cout << BRAZOWY << "  |   |-----c2-----c4-----c6-----c8----c10----c12----c14----c16----c18----c20----c22------|" << RESET << endl;
-    cout << BRAZOWY << "  | " << GREEN << "0" << BRAZOWY << " |" << SZARY << "   2  " << BRAZOWY << "|" << RED << "   5  " << BRAZOWY << "|" << SZARY << "   8  " << BRAZOWY << "|" << SZARY << "  11  " << BRAZOWY << "|" << RED << "  14  " << BRAZOWY << "|" << SZARY << "  17  " << BRAZOWY << "|" << SZARY << "  20  " << BRAZOWY << "|" << RED << "  23  " << BRAZOWY << "|" << SZARY << "  26  " << BRAZOWY << "|" << SZARY << "  29  " << BRAZOWY << "|" << RED << "  32  " << BRAZOWY << "|" << SZARY << "  35  " << BRAZOWY << "|" << RESET << "  Kolumna (2)" << endl;
-    cout << BRAZOWY << "  |   |-----c1-----c3-----c5-----c7-----c9----c11----c13----c15----c17----c19----c21------|" << RESET << endl;
-    cout << BRAZOWY << "   \\  |" << RED << "   1  " << BRAZOWY << "|" << SZARY << "   4  " << BRAZOWY << "|" << RED << "   7  " << BRAZOWY << "|" << SZARY << "  10  " << BRAZOWY << "|" << SZARY << "  13  " << BRAZOWY << "|" << RED << "  16  " << BRAZOWY << "|" << RED << "  19  " << BRAZOWY << "|" << SZARY << "  22  " << BRAZOWY << "|" << RED << "  25  " << BRAZOWY << "|" << SZARY << "  28  " << BRAZOWY << "|" << SZARY << "  31  " << BRAZOWY << "|" << RED << "  34  " << BRAZOWY << "|" << RESET << "  Kolumna (3)" << endl;
-    cout << BRAZOWY << "    \\------------------------------------------------------------------------------------+" << RESET << endl;
-    cout << BRAZOWY << "      |      " << RESET << "Tuzin (1): 1-12" << BRAZOWY << "      |      " << RESET << "Tuzin (2): 13-24" << BRAZOWY << "     |      " << RESET << "Tuzin (3): 25-36" << BRAZOWY << "     |" << RESET << endl;
-    cout << BRAZOWY << "      |   " << RESET << "1 to 18" << BRAZOWY << "   |    " << RESET << "EVEN" << BRAZOWY << "     |     " << RED << " RED " << BRAZOWY << "   |   " << SZARY << " BLACK " << BRAZOWY << "   |      " << RESET << "ODD" << BRAZOWY << "    |   " << RESET << "19 to 36" << BRAZOWY << "  |" << RESET << endl;
-    cout << BRAZOWY << "      +-----------------------------------------------------------------------------------+" << RESET << endl;
+//Część wspólna dla obu ruletek
+void pokazRozniceRuletki() {
+    cout << BOLD << YELLOW << "\n=== RULETKA EUROPEJSKA VS AMERYKAŃSKA ===\n" << RESET;
+    cout << "1. Liczba pól: Europejska ma 37 pól (0 oraz 1-36). Amerykańska ma 38 pól (dodatkowe 00).\n";
+    cout << "2. Szanse wygranej: Wypłaty są identyczne, więc wersja europejska jest korzystniejsza dla gracza.\n";
+    cout << "3. Dodatkowy zakład: W wersji amerykańskiej możesz obstawić piątkę (0, 00, 1, 2, 3) z wypłatą 6:1.\n\n";
 }
-string WylosowanyKolorEuropa(int liczba)
-{
-	vector<int> czerwony = { 1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36 };
-	if (liczba == 0) {
-		return "ZIELONY";
-	}
-	else if (find(czerwony.begin(), czerwony.end(), liczba) != czerwony.end()) {
-		return "CZERWONY";
-	}
-	else {
-		return "CZARNY";
-	}
-}
-Pieniadze MnoznikEuropa(string zaklad, Pieniadze stawka) {
-	if (zaklad == "A1" or zaklad == "A2" or zaklad == "A3") { //kolor; parzystosc(nieparzystosc); niskie(lub wysokie)
-		return 1*stawka;
-	}
-	else if (zaklad == "B1") { //konkretna liczba
-		return 35 * stawka;
-	}
-	else if (zaklad == "B2") { //kolumny; tuziny
-		return 2 * stawka;
-	}
-	else if (zaklad == "B3") { //corner
-		return 8 * stawka;
-	}
-    else if (zaklad == "B4") { //pary
-        return 5 * stawka;
-    }
-	else if (zaklad == "B5") { //street
-		return 11 * stawka;
-	}
-	else if (zaklad == "B6") { //six line
-		return 5 * stawka;
-	}
-    return 0;
-}
-Pieniadze MinStawkaEuropa(string typ) {
-    if (typ == "A1" or typ == "A2" or typ == "A3") {
-        return 15;
-    }
-    return 10;
-}
-void MenuRuletkaEuropa()
-{
-    cout << CYAN;
-    cout << "   +-------------------------------------------+" << endl;
-    cout << "   |  1) Konkretna liczba (0 - 36)      [35:1] |" << endl;
-    cout << "   |  2) Kolor (" << RED << "Czerwone" << CYAN << " / " << SZARY << "Czarne" << CYAN << ")      [1:1]  |" << endl;
-    cout << "   |  3) Parzyste / Nieparzyste         [1:1]  |" << endl;
-    cout << "   |  4) Połowy (1-18 / 19-36)          [1:1]  |" << endl;
-    cout << "   |  5) Tuziny (1-12 / 13-24 / 25-36)  [2:1]  |" << endl;
-    cout << "   |     lub Kolumny (1, 2 lub 3)       [2:1]  |" << endl;
-    cout << "   |  6) Cztery liczby (Corner)         [8:1]  |" << endl;
-    cout << "   |  7) Dwie liczby (Pary)             [5:1]  |" << endl;
-    cout << "   |  8) Trzy liczby (Street)           [11:1] |" << endl;
-    cout << "   |  9) Sześć liczb (Six line)         [5:1]  |" << endl;
-    cout << "   +-------------------------------------------+" << endl;
-    cout << "Aby zakończyć grę, przy wpisywaniu ilości zakładów wpisz 0." << endl;
-    cout << "Zakłady wpisuj w formacie [typ] [stawka]" << endl;
-    cout << RESET;
-    cout << endl;
-}
-void PowitanieRuletka()
+char PowitanieRuletka()
 {
     cout << BOLD << KURSYWA;
     cout << "Witaj w grze Ruletka! Jestem Krysia i będę dzisiaj Twoim krupierem! Wpisz proszę swój pseudonim i zaczynajmy!" << endl;
     cout << RESET;
     string pseudonim;
     cin >> pseudonim;
-    cin.ignore(10000, '\n');
+    cout << "Zaczynajmy więc! Zanim jednak przejdziemy dalej, wybierz proszę wariant ruletki, w który chcesz zagrać." << endl;
+    cout << "Wybierz 'E' dla ruletki Europejskiej i 'A' dla amerykańskiej." << endl;
+	cout << "Jeśli chcesz się dowiedzieć jaka jest różnica między tymi wariantami, wpisz 'R'." << endl;
+	char opcja;
+    cin >> opcja;
+    opcja = static_cast<char>(toupper(static_cast<unsigned char>(opcja)));
+    if (opcja == 'R') {
+        pokazRozniceRuletki();
+		cout << "Teraz wybierz wariant ruletki, w który chcesz zagrać." << endl;
+        cin >> opcja; 
+        opcja = static_cast<char>(toupper(static_cast<unsigned char>(opcja))); 
+        cin.ignore(10000, '\n');
+    }
+    return opcja;
 }
-string RodzajZakladuEuropa(string typ) {
-	if (typ == "1") {
-		return "B1";
+Pieniadze Mnoznik(string zaklad, Pieniadze stawka) {
+    if (zaklad == "A1" or zaklad == "A2" or zaklad == "A3") { //kolor; parzystosc(nieparzystosc); niskie(lub wysokie)
+        return 1 * stawka;
+    }
+    else if (zaklad == "B1") { //konkretna liczba
+        return 35 * stawka;
+    }
+    else if (zaklad == "B2") { //kolumny; tuziny
+        return 2 * stawka;
+    }
+    else if (zaklad == "B3") { //corner
+        return 8 * stawka;
+    }
+    else if (zaklad == "B4") { //pary
+        return 5 * stawka;
+    }
+    else if (zaklad == "B5") { //street
+        return 11 * stawka;
+    }
+    else if (zaklad == "B6") { //six line
+        return 5 * stawka;
+    }
+	else if (zaklad == "B7") { //piątka - występuje tylko w wersji Amerykańskiej
+		return 6 * stawka;
 	}
-	else if (typ == "2") {
-		return "A1";
-	}
-	else if (typ == "3") {
-		return "A2";
-	}
-	else if (typ == "4") {
-		return "A3";
-	}
-	else if (typ == "5") {
-		return "B2";
-	}
+    return 0;
+}
+string WylosowanyKolor(int liczba)
+{
+    vector<int> czerwony = { 1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36 };
+    if (liczba == 0) {
+        return "ZIELONY";
+    }
+    else if (find(czerwony.begin(), czerwony.end(), liczba) != czerwony.end()) {
+        return "CZERWONY";
+    }
+    else {
+        return "CZARNY";
+    }
+}
+Pieniadze MinStawka(string typ) {
+    if (typ == "A1" or typ == "A2" or typ == "A3") {
+        return 15;
+    }
+    return 10;
+}
+string RodzajZakladu(string typ) {
+    if (typ == "1") {
+        return "B1";
+    }
+    else if (typ == "2") {
+        return "A1";
+    }
+    else if (typ == "3") {
+        return "A2";
+    }
+    else if (typ == "4") {
+        return "A3";
+    }
+    else if (typ == "5") {
+        return "B2";
+    }
     else if (typ == "6") {
         return "B3";
     }
     else if (typ == "7") {
         return "B4";
     }
-	else if (typ == "8") {
+    else if (typ == "8") {
         return "B5";
-	}
-	else if (typ == "9") {
-		return "B6";
+    }
+    else if (typ == "9") {
+        return "B6";
+    }
+	else if (typ == "10") {
+		return "B7";
 	}
     return "";
 }
-int KolumnaEuropa(int liczba) {
-	vector<int> kolumna3 = { 1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34 };
-	vector<int> kolumna2 = { 2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35 };
-	vector<int> kolumna1 = { 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36 };
+int Kolumna(int liczba) {
+    vector<int> kolumna3 = { 1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34 };
+    vector<int> kolumna2 = { 2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35 };
+    vector<int> kolumna1 = { 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36 };
     if (liczba == 0)
     {
         return 0;
     }
-	if (find(kolumna1.begin(), kolumna1.end(), liczba) != kolumna1.end()) {
-		return 1;
-	}
-	else if (find(kolumna2.begin(), kolumna2.end(), liczba) != kolumna2.end()) {
-		return 2;
-	}
-	else {
-		return 3;
-	}   
+    if (find(kolumna1.begin(), kolumna1.end(), liczba) != kolumna1.end()) {
+        return 1;
+    }
+    else if (find(kolumna2.begin(), kolumna2.end(), liczba) != kolumna2.end()) {
+        return 2;
+    }
+    else {
+        return 3;
+    }
 }
-int TuzinEuropa(int liczba) {
-	if (liczba >= 1 and liczba <= 12) {
-		return 1;
-	}
-	else if (liczba >= 13 and liczba <= 24) {
-		return 2;
-	}
-	else if (liczba >= 25 and liczba <= 36) {
-		return 3;
-	}
+int Tuzin(int liczba) {
+    if (liczba >= 1 and liczba <= 12) {
+        return 1;
+    }
+    else if (liczba >= 13 and liczba <= 24) {
+        return 2;
+    }
+    else if (liczba >= 25 and liczba <= 36) {
+        return 3;
+    }
     return 0;
 }
-vector<string> CornerEuropa(int liczba) {
-	vector <vector<int>> cornery = { { 1, 2, 4, 5 },
+vector<string> Corner(int liczba) {
+    vector <vector<int>> cornery = { { 1, 2, 4, 5 },
         { 2, 3, 5, 6 },
         { 4, 5, 7, 8 },
         { 5, 6, 8, 9 },
@@ -315,30 +307,21 @@ vector<string> CornerEuropa(int liczba) {
         { 29 ,30 ,32 ,33 },
         { 31 ,32 ,34 ,35 },
         { 32 ,33 ,35 ,36 }, };
-	vector<string> trafione;
+    vector<string> trafione;
     for (int i = 0; i < cornery.size(); i++) {
-		if (find(cornery[i].begin(), cornery[i].end(), liczba) != cornery[i].end()) {
-			trafione.push_back("c" + to_string(i + 1));
-		}
+        if (find(cornery[i].begin(), cornery[i].end(), liczba) != cornery[i].end()) {
+            trafione.push_back("c" + to_string(i + 1));
+        }
     }
     return trafione;
 }
-bool CzyPoprawnaParaEuropa(int a, int b) {
-    return (a >= 1 && a <= 36 && b >= 1 && b <= 36 && a != b);
-}
-bool ParaEuropa(int wylosowana, int a, int b) {
-    if (!CzyPoprawnaParaEuropa(a, b)) {
-        return false;
-    }
-    return (wylosowana == a || wylosowana == b);
-}
-int StreetEuropa(int liczba) {
+int Street(int liczba) {
     if (liczba < 1 || liczba > 36) {
         return 0;
     }
     return (liczba - 1) / 3 + 1; // Zwraca numer rzędu od 1 (dla 1-3) do 12 (dla 34-36)
 }
-bool SixLineEuropa(int pierwsza, int wylosowana) {
+bool SixLine(int pierwsza, int wylosowana) {
     if (wylosowana < 1 || wylosowana > 36) {
         return false;
     }
@@ -348,103 +331,7 @@ bool SixLineEuropa(int pierwsza, int wylosowana) {
     }
     return (wylosowana >= pierwsza && wylosowana <= pierwsza + 5);
 }
-bool WygranaDlaEuropa(int WylosowanaLiczba, pair<int, int> Wybor, string typ) {
-    int PodanaLiczba = Wybor.first;
-    if (typ == "A1") {
-        string wybranyKolor;
-        if (PodanaLiczba == 1) {
-            wybranyKolor = "CZERWONY";
-        }
-        else {
-            wybranyKolor = "CZARNY";
-        }
-
-        if (WylosowanyKolorEuropa(WylosowanaLiczba) == wybranyKolor and WylosowanaLiczba != 0) {
-            return true;
-        }
-        else {
-            return false;
-        }
-    }
-    if (typ == "A2") {
-        if (WylosowanaLiczba % 2 != PodanaLiczba % 2 and WylosowanaLiczba != 0) {
-            return true;
-        }
-        else {
-            return false;
-        }
-    }
-    if (typ == "A3") {
-        if (((WylosowanaLiczba <= 18 and PodanaLiczba == 1) or (WylosowanaLiczba >= 19 and PodanaLiczba == 2)) && WylosowanaLiczba != 0) {
-            return true;
-        }
-        else {
-            return false;
-        }
-    }
-    if (typ == "B5")
-    {
-        if (StreetEuropa(PodanaLiczba) == StreetEuropa(WylosowanaLiczba) && WylosowanaLiczba != 0) {
-            return true;
-        }
-        else {
-            return false;
-        }
-    }
-    if (typ == "B1") {
-        if (WylosowanaLiczba == PodanaLiczba) {
-            return true;
-        }
-        else {
-            return false;
-        }
-    }
-    if (typ == "B2") {
-        if (PodanaLiczba >= 1 and PodanaLiczba <= 3) {
-            if (TuzinEuropa(WylosowanaLiczba) == PodanaLiczba) {
-                return true;
-            }
-            else {
-                return false;
-            }
-        }
-        else if (PodanaLiczba >= 4 and PodanaLiczba <= 6) {
-            if (KolumnaEuropa(WylosowanaLiczba) == PodanaLiczba - 3) {
-                return true;
-            }
-            else {
-                return false;
-            }
-        }
-        else {
-            return false;
-        }
-    }
-    if (typ == "B3") {
-        string trafione = "c" + to_string(PodanaLiczba);
-        if (find(CornerEuropa(WylosowanaLiczba).begin(), CornerEuropa(WylosowanaLiczba).end(), trafione) != CornerEuropa(WylosowanaLiczba).end()) {
-            return true;
-        }
-        else {
-            return false;
-        }
-    }
-    if (typ == "B4") {
-        return ParaEuropa(WylosowanaLiczba, Wybor.first, Wybor.second);
-    }
-    if (typ == "B6") {
-        if (WylosowanaLiczba < 1 || WylosowanaLiczba > 36) {
-            return false;
-        }
-
-        if (PodanaLiczba < 1 || PodanaLiczba > 31 || PodanaLiczba % 3 != 1) {
-            return false;
-        }
-        return (WylosowanaLiczba >= PodanaLiczba && WylosowanaLiczba <= PodanaLiczba + 5);
-    }
-    return false;
-}
-void banerKolorEuropa()
+void banerKolor()
 {
     const string SZARY_POLE = "\033[38;2;125;125;125m";
 
@@ -461,7 +348,7 @@ void banerKolorEuropa()
     cout << RED << R"(         '-----------'          )" << SZARY_POLE << R"(          '-----------'        )" << '\n';
     cout << RESET << '\n';
 }
-void banerParzysteEuropa()
+void banerParzyste()
 {
     cout << BOLD << YELLOW << "  ==========  P A R Z Y S T E   /   N I E P A R Z Y S T E  ==========" << RESET << "\n\n";
 
@@ -476,7 +363,7 @@ void banerParzysteEuropa()
     cout << CYAN << R"(         '-----------'          )" << MAGENTA << R"(          '-----------'        )" << '\n';
     cout << RESET << '\n';
 }
-void banerPolowyEuropa()
+void banerPolowy()
 {
     cout << BOLD << YELLOW << "  ==============  W Y B I E R Z   P O Ł O W E   S T O Ł U  ==============" << RESET << "\n\n";
 
@@ -491,21 +378,7 @@ void banerPolowyEuropa()
     cout << GREEN << R"(         '-----------'          )" << CYAN << R"(          '-----------'        )" << '\n';
     cout << RESET << '\n';
 }
-void banerLiczbaEuropa()
-{
-    cout << BOLD << YELLOW << "  =============  O B S T A W   K O N K R E T N Ą   L I C Z B Ę  =============" << RESET << "\n\n";
-
-    cout << YELLOW << BOLD;
-    cout << R"(                           .-----------.                           )" << '\n';
-    cout << R"(                           |  0  -  36 |                           )" << '\n';
-    cout << R"(                           |           |                           )" << '\n';
-    cout << R"(                           |   ( ? )   |                           )" << '\n';
-    cout << R"(                           |           |                           )" << '\n';
-    cout << R"(                           |  [ 35:1 ] |                           )" << '\n';
-    cout << R"(                           '-----------'                           )" << '\n';
-    cout << RESET << '\n';
-}
-void banerTuzinyKolumnyEuropa()
+void banerTuzinyKolumny()
 {
     cout << BOLD << YELLOW << "  ============  W Y B I E R Z   T U Z I N   L U B   K O L U M N Ę  ============" << RESET << "\n\n";
 
@@ -526,7 +399,7 @@ void banerTuzinyKolumnyEuropa()
     cout << R"(     '-----------'           '-----------'           '-----------'     )" << '\n';
     cout << RESET << '\n';
 }
-void banerCornerEuropa()
+void banerCorner()
 {
     cout << BOLD << YELLOW << "  ==============  O B S T A W   C O R N E R   ( 4   L I C Z B Y )  ==============" << RESET << "\n\n";
 
@@ -539,19 +412,7 @@ void banerCornerEuropa()
     cout << R"(       '-------------------'                                           )" << '\n';
     cout << RESET << '\n';
 }
-void banerParyEuropa()
-{
-    cout << BOLD << YELLOW << "  ===============  O B S T A W   P A R Ę   ( 2   L I C Z B Y )  ===============" << RESET << "\n\n";
-
-    cout << CYAN << BOLD;
-    cout << R"(                 .---------.   .---------.                             )" << '\n';
-    cout << R"(                 |  [ 1 ]  |   |  [ 2 ]  |      * Dwie sasiadujace     )" << '\n';
-    cout << R"(                 |        .-)" << YELLOW << "( )" << CYAN << R"(-.        |      * Zakres: 0 - 35       )" << '\n';
-    cout << R"(                 |  PIERW. '-+-'  DRUGA  |      * Wygrana: [ 5:1 ]     )" << '\n';
-    cout << R"(                 '---------'   '---------'                             )" << '\n';
-    cout << RESET << '\n';
-}
-void banerStreetEuropa()
+void banerStreet()
 {
     cout << BOLD << YELLOW << "  ==============  O B S T A W   S T R E E T   ( 3   L I C Z B Y )  ==============" << RESET << "\n\n";
 
@@ -563,7 +424,7 @@ void banerStreetEuropa()
     cout << R"(                 '-------'   '-------'   '-------'                     )" << '\n';
     cout << RESET << '\n';
 }
-void banerSixLineEuropa()
+void banerSixLine()
 {
     cout << BOLD << YELLOW << "  ============  O B S T A W   S I X   L I N E   ( 6   L I C Z B )  ============" << RESET << "\n\n";
 
@@ -585,6 +446,211 @@ void banerRuletka()
     cout << R"(  | |_) | | | | |   |  _|   | | | ' /   / _ \  )" << '\n';
     cout << R"(  |  _ <| |_| | |___| |___  | | | . \  / ___ \ )" << '\n';
     cout << R"(  |_| \_\\___/|_____|_____| |_| |_|\_\/_/   \_\)" << '\n';
+    cout << RESET << '\n';
+}
+void banerPary(bool czyAmerykanska)
+{
+    string zakres;
+    if (czyAmerykanska) {
+        zakres = "0, 00, 1-36 ";
+    }
+    else {
+        zakres = "0 - 36      ";
+    }
+
+    cout << BOLD << YELLOW << "  ===============  O B S T A W   P A R Ę   ( 2   L I C Z B Y )  ===============" << RESET << "\n\n";
+
+    cout << CYAN << BOLD;
+    cout << R"(                 .---------.   .---------.                             )" << '\n';
+    cout << R"(                 |  [ 1 ]  |   |  [ 2 ]  |      * Dwie sąsiadujące     )" << '\n';
+    cout << R"(                 |        .-)" << YELLOW << "( )" << CYAN << R"(-.        |      * Zakres: )" << zakres << '\n';
+    cout << R"(                 |  PIERW. '-+-'  DRUGA  |      * Wygrana: [ 17:1 ]    )" << '\n';
+    cout << R"(                 '---------'   '---------'                             )" << '\n';
+    cout << RESET << '\n';
+}
+bool PiatkaAmeryka(int WylosowanaLiczba) {
+    vector<int> piatka = { 0, 1, 2, 3, 37 };
+    if (find(piatka.begin(), piatka.end(), WylosowanaLiczba) != piatka.end()) {
+        return true;
+    }
+    else {
+        return false;
+    }
+} //wstawka z części amerykańskiej - potrzebna do ostatniego warunku funkcji Wygrana()
+bool Wygrana(int WylosowanaLiczba, pair<int, int> Wybor, string typ) {
+    int PodanaLiczba = Wybor.first;
+    if (typ == "A1") {
+        string wybranyKolor;
+        if (PodanaLiczba == 1) {
+            wybranyKolor = "CZERWONY";
+        }
+        else {
+            wybranyKolor = "CZARNY";
+        }
+        if (WylosowanyKolor(WylosowanaLiczba) == wybranyKolor and WylosowanaLiczba != 0 and WylosowanaLiczba != 37) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+    if (typ == "A2") {
+        if (WylosowanaLiczba % 2 != PodanaLiczba % 2 and WylosowanaLiczba != 0 and WylosowanaLiczba != 37) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+    if (typ == "A3") {
+        if (((WylosowanaLiczba <= 18 and PodanaLiczba == 1) or (WylosowanaLiczba >= 19 and WylosowanaLiczba <= 36 and PodanaLiczba == 2)) && WylosowanaLiczba != 0) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+    if (typ == "B5")
+    {
+        if (Street(PodanaLiczba) == Street(WylosowanaLiczba) && WylosowanaLiczba != 0) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+    if (typ == "B1") {
+        if (WylosowanaLiczba == PodanaLiczba) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+    if (typ == "B2") {
+        if (PodanaLiczba >= 1 and PodanaLiczba <= 3) {
+            if (Tuzin(WylosowanaLiczba) == PodanaLiczba) {
+                return true;
+            }
+            else {
+                return false;
+            }
+        }
+        else if (PodanaLiczba >= 4 and PodanaLiczba <= 6) {
+            if (Kolumna(WylosowanaLiczba) == PodanaLiczba - 3) {
+                return true;
+            }
+            else {
+                return false;
+            }
+        }
+        else {
+            return false;
+        }
+    }
+    if (typ == "B3") {
+        string trafione = "c" + to_string(PodanaLiczba);
+        if (find(Corner(WylosowanaLiczba).begin(), Corner(WylosowanaLiczba).end(), trafione) != Corner(WylosowanaLiczba).end()) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+    if (typ == "B4") {
+        return ParaAmeryka(WylosowanaLiczba, Wybor.first, Wybor.second);
+    }
+    if (typ == "B6") {
+        if (WylosowanaLiczba < 1 || WylosowanaLiczba > 36) {
+            return false;
+        }
+
+        if (PodanaLiczba < 1 || PodanaLiczba > 31 || PodanaLiczba % 3 != 1) {
+            return false;
+        }
+        return (WylosowanaLiczba >= PodanaLiczba && WylosowanaLiczba <= PodanaLiczba + 5);
+    }
+	if (typ == "B7") {
+		return PiatkaAmeryka(WylosowanaLiczba);
+	}
+    return false;
+}
+
+
+//Część Europejska
+void PlanszaEuropa()
+{
+    cout << RESET;
+    cout << BRAZOWY << "    /-------------------------------------------------------------------------------------+" << RESET << endl;
+    cout << BRAZOWY << "   /  |" << RED << "   3  " << BRAZOWY << "|" << SZARY << "   6  " << BRAZOWY << "|" << RED << "   9  " << BRAZOWY << "|" << RED << "  12  " << BRAZOWY << "|" << SZARY << "  15  " << BRAZOWY << "|" << RED << "  18  " << BRAZOWY << "|" << RED << "  21  " << BRAZOWY << "|" << SZARY << "  24  " << BRAZOWY << "|" << RED << "  27  " << BRAZOWY << "|" << RED << "  30  " << BRAZOWY << "|" << SZARY << "  33  " << BRAZOWY << "|" << RED << "  36  " << BRAZOWY << "|" << RESET << "  Kolumna (1)" << endl;
+    cout << BRAZOWY << "  |   |-----c2-----c4-----c6-----c8----c10----c12----c14----c16----c18----c20----c22------|" << RESET << endl;
+    cout << BRAZOWY << "  | " << GREEN << "0" << BRAZOWY << " |" << SZARY << "   2  " << BRAZOWY << "|" << RED << "   5  " << BRAZOWY << "|" << SZARY << "   8  " << BRAZOWY << "|" << SZARY << "  11  " << BRAZOWY << "|" << RED << "  14  " << BRAZOWY << "|" << SZARY << "  17  " << BRAZOWY << "|" << SZARY << "  20  " << BRAZOWY << "|" << RED << "  23  " << BRAZOWY << "|" << SZARY << "  26  " << BRAZOWY << "|" << SZARY << "  29  " << BRAZOWY << "|" << RED << "  32  " << BRAZOWY << "|" << SZARY << "  35  " << BRAZOWY << "|" << RESET << "  Kolumna (2)" << endl;
+    cout << BRAZOWY << "  |   |-----c1-----c3-----c5-----c7-----c9----c11----c13----c15----c17----c19----c21------|" << RESET << endl;
+    cout << BRAZOWY << "   \\  |" << RED << "   1  " << BRAZOWY << "|" << SZARY << "   4  " << BRAZOWY << "|" << RED << "   7  " << BRAZOWY << "|" << SZARY << "  10  " << BRAZOWY << "|" << SZARY << "  13  " << BRAZOWY << "|" << RED << "  16  " << BRAZOWY << "|" << RED << "  19  " << BRAZOWY << "|" << SZARY << "  22  " << BRAZOWY << "|" << RED << "  25  " << BRAZOWY << "|" << SZARY << "  28  " << BRAZOWY << "|" << SZARY << "  31  " << BRAZOWY << "|" << RED << "  34  " << BRAZOWY << "|" << RESET << "  Kolumna (3)" << endl;
+    cout << BRAZOWY << "    \\------------------------------------------------------------------------------------+" << RESET << endl;
+    cout << BRAZOWY << "      |      " << RESET << "Tuzin (1): 1-12" << BRAZOWY << "      |      " << RESET << "Tuzin (2): 13-24" << BRAZOWY << "     |      " << RESET << "Tuzin (3): 25-36" << BRAZOWY << "     |" << RESET << endl;
+    cout << BRAZOWY << "      |   " << RESET << "1 to 18" << BRAZOWY << "   |    " << RESET << "EVEN" << BRAZOWY << "     |     " << RED << " RED " << BRAZOWY << "   |   " << SZARY << " BLACK " << BRAZOWY << "   |      " << RESET << "ODD" << BRAZOWY << "    |   " << RESET << "19 to 36" << BRAZOWY << "  |" << RESET << endl;
+    cout << BRAZOWY << "      +-----------------------------------------------------------------------------------+" << RESET << endl;
+}
+void MenuRuletkaEuropa()
+{
+    cout << CYAN;
+    cout << "   +-------------------------------------------+" << endl;
+    cout << "   |  1) Konkretna liczba (0 - 36)      [35:1] |" << endl;
+    cout << "   |  2) Kolor (" << RED << "Czerwone" << CYAN << " / " << SZARY << "Czarne" << CYAN << ")      [1:1]  |" << endl;
+    cout << "   |  3) Parzyste / Nieparzyste         [1:1]  |" << endl;
+    cout << "   |  4) Połowy (1-18 / 19-36)          [1:1]  |" << endl;
+    cout << "   |  5) Tuziny (1-12 / 13-24 / 25-36)  [2:1]  |" << endl;
+    cout << "   |     lub Kolumny (1, 2 lub 3)       [2:1]  |" << endl;
+    cout << "   |  6) Cztery liczby (Corner)         [8:1]  |" << endl;
+    cout << "   |  7) Dwie liczby (Pary)             [5:1]  |" << endl;
+    cout << "   |  8) Trzy liczby (Street)           [11:1] |" << endl;
+    cout << "   |  9) Sześć liczb (Six line)         [5:1]  |" << endl;
+    cout << "   +-------------------------------------------+" << endl;
+    cout << "Aby zakończyć grę, przy wpisywaniu ilości zakładów wpisz 0." << endl;
+    cout << "Zakłady wpisuj w formacie [typ] [stawka]" << endl;
+    cout << RESET;
+    cout << endl;
+}
+bool CzyPoprawnaParaEuropa(int a, int b) {
+    if (a > b) {
+        swap(a, b);
+    }
+    vector<pair<int, int>> poprawnePary = {
+        { 0, 1 },{ 0, 2 },{ 0, 3 },
+        { 1, 2 },{ 2, 3 },{ 1, 4 },{ 2, 5 },{ 3, 6 },
+        { 4, 5 },{ 5, 6 },{ 4, 7 },{ 5, 8 },{ 6, 9 },
+        { 7, 8 },{ 8, 9 },{ 7, 10 },{ 8, 11 },{ 9, 12 },
+        { 10, 11 },{ 11, 12 },{ 10, 13 },{ 11, 14 },{ 12, 15 },
+        { 13, 14 },{ 14, 15 },{ 13, 16 },{ 14, 17 },{ 15, 18 },
+        { 16, 17 },{ 17, 18 },{ 16, 19 },{ 17, 20 },{ 18, 21 },
+        { 19, 20 },{ 20, 21 },{ 19, 22 },{ 20, 23 },{ 21, 24 },
+        { 22, 23 },{ 23, 24 },{ 22, 25 },{ 23, 26 },{ 24, 27 },
+        { 25, 26 },{ 26, 27 },{ 25, 28 },{ 26, 29 },{ 27, 30 },
+        { 28, 29 },{ 29, 30 },{ 28, 31 },{ 29, 32 },{ 30, 33 },
+        { 31, 32 },{ 32, 33 },{ 31, 34 },{ 32, 35 },{ 33, 36 },
+        { 34, 35 },{ 35, 36 }
+    };
+    return find(poprawnePary.begin(), poprawnePary.end(), make_pair(a, b)) != poprawnePary.end();
+}
+bool ParaEuropa(int wylosowana, int a, int b) {
+    if (!CzyPoprawnaParaEuropa(a, b)) {
+        return false;
+    }
+    return (wylosowana == a || wylosowana == b);
+}
+void banerLiczbaEuropa()
+{
+    cout << BOLD << YELLOW << "  =============  O B S T A W   K O N K R E T N Ą   L I C Z B Ę  =============" << RESET << "\n\n";
+
+    cout << YELLOW << BOLD;
+    cout << R"(                           .-----------.                           )" << '\n';
+    cout << R"(                           |  0  -  36 |                           )" << '\n';
+    cout << R"(                           |           |                           )" << '\n';
+    cout << R"(                           |   ( ? )   |                           )" << '\n';
+    cout << R"(                           |           |                           )" << '\n';
+    cout << R"(                           |  [ 35:1 ] |                           )" << '\n';
+    cout << R"(                           '-----------'                           )" << '\n';
     cout << RESET << '\n';
 }
 void animacjaRuletkiEuropa(int wylosowanaLiczba)
@@ -633,7 +699,7 @@ void animacjaRuletkiEuropa(int wylosowanaLiczba)
             if (num == 0) {
                 kolor = GREEN;
             }
-            else if (WylosowanyKolorEuropa(num) == "CZERWONY") {
+            else if (WylosowanyKolor(num) == "CZERWONY") {
                 kolor = RED;
             }
             // Środkowe pole (offset == 0) podświetlamy przez odwrócenie kolorów tła i tekstu
@@ -736,8 +802,8 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
             cout << "Błędny format! Podaj ponownie [typ zakładu] [stawka]: ";
             cin >> typ >> kwota;
         }
-        typ = RodzajZakladuEuropa(typ);
-        while (cin.fail() or typ == "" or kwota > pulaRundy or kwota < MinStawkaEuropa(typ)) {
+        typ = RodzajZakladu(typ);
+        while (cin.fail() or typ == "" or kwota > pulaRundy or kwota < MinStawka(typ)) {
             cin.clear();
             cin.ignore(10000, '\n');
             if (typ == "") {
@@ -746,28 +812,28 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
             else if (kwota > pulaRundy) {
                 cout << "Nie masz tyle w puli rundy (pozostało: $" << pulaRundy << "). Podaj ponownie [typ] [kwota]: ";
             }
-            else if (kwota < MinStawkaEuropa(typ)) {
-                cout << "Minimalna kwota dla tego zakładu to $" << MinStawkaEuropa(typ) << ". Podaj ponownie [typ] [kwota]: ";
+            else if (kwota < MinStawka(typ)) {
+                cout << "Minimalna kwota dla tego zakładu to $" << MinStawka(typ) << ". Podaj ponownie [typ] [kwota]: ";
             }
             else {
                 cout << "Błędne dane! Podaj ponownie [typ (1-9)] [kwota]: ";
             }
             cin >> typ >> kwota;
-            typ = RodzajZakladuEuropa(typ);
+            typ = RodzajZakladu(typ);
         }
-        while (kwota < MinStawkaEuropa(typ)) {
-            cout << "Stawka jest zbyt niska. Minimalna stawka dla tego zakładu to: " << MinStawkaEuropa(typ) << endl;
+        while (kwota < MinStawka(typ)) {
+            cout << "Stawka jest zbyt niska. Minimalna stawka dla tego zakładu to: " << MinStawka(typ) << endl;
             cout << "Podaj ponownie stawkę: " << endl;
             cin >> kwota;
         }
         zaklady[i] = make_pair(typ, kwota);
         pulaRundy = odejmij(pulaRundy, kwota);
-        cout << "Świetny wybór! W przypadku wygranej, poza tym co postawiłeś/aś, otrzymasz dodatkowo aż $" << MnoznikEuropa(typ, kwota) << endl;
+        cout << "Świetny wybór! W przypadku wygranej, poza tym co postawiłeś/aś, otrzymasz dodatkowo aż $" << Mnoznik(typ, kwota) << endl;
         cout << "Podaj proszę gdzie chcesz postawić zakład " << endl;
         cout << CLEAR;
         if (typ == "A1") {
 			typy_zakladow_spr.push_back("Kolor");
-            banerKolorEuropa();
+            banerKolor();
             cout << "Dla koloru (Czerwony = 1, Czarny = 2): ";
             cin >> wybory[i].first;
             while (cin.fail() or (wybory[i].first != 1 and wybory[i].first != 2)) {
@@ -779,7 +845,7 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
         }
         if (typ == "A2") {
             typy_zakladow_spr.push_back("Parzystość");
-            banerParzysteEuropa();
+            banerParzyste();
             cout << "Dla parzystości (Parzyste = 1, Nieparzyste = 2): ";
             cin >> wybory[i].first;
             while (cin.fail() or (wybory[i].first != 1 and wybory[i].first != 2)) {
@@ -791,7 +857,7 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
         }
         if (typ == "A3") {
             typy_zakladow_spr.push_back("Połowy");
-            banerPolowyEuropa();
+            banerPolowy();
             cout << "Dla przedziału ([1-18] = 1, [19-36] = 2): ";
             cin >> wybory[i].first;
             while (cin.fail() or (wybory[i].first != 1 and wybory[i].first != 2)) {
@@ -815,7 +881,7 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
         }
         if (typ == "B2") {
             typy_zakladow_spr.push_back("Tuzin/Kolumna");
-            banerTuzinyKolumnyEuropa();
+            banerTuzinyKolumny();
             cout << "Podaj odpowiednio 1 - Tuzin (1), 2 - Tuzin (2), 3 - Tuzin (3), 4 - Kolumna (1), 5 - Kolumna (2), 6 - Kolumna (3): ";
             cin >> wybory[i].first;
             while (cin.fail() or wybory[i].first < 1 or wybory[i].first > 6) {
@@ -827,7 +893,7 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
         }
         if (typ == "B3") {
             typy_zakladow_spr.push_back("Corner");
-            banerCornerEuropa();
+            banerCorner();
             PlanszaEuropa();
             cout << "Dla Cornerów podaj odpowiedni numer z przedziału (1-22): ";
             cin >> wybory[i].first;
@@ -840,7 +906,7 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
         }
         if (typ == "B4") {
             typy_zakladow_spr.push_back("Para");
-            banerParyEuropa();
+            banerPary(false);
             PlanszaEuropa();
             cout << "Dla Pary podaj dwie sąsiadujące liczby z planszy (oddzielone spacją): ";
             cin >> wybory[i].first >> wybory[i].second;
@@ -854,7 +920,7 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
 
         if (typ == "B5") {
             typy_zakladow_spr.push_back("Street");
-            banerStreetEuropa();
+            banerStreet();
             PlanszaEuropa();
             cout << "Dla Street podaj pierwsza liczbe z rzedu (1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34): ";
             cin >> wybory[i].first;
@@ -867,7 +933,7 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
         }
         if (typ == "B6") {
             typy_zakladow_spr.push_back("SixLine");
-            banerSixLineEuropa();
+            banerSixLine();
             PlanszaEuropa();
             cout << "Dla Six Line podaj pierwsza liczbe z dwoch rzedow (1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31)" << endl;
             cin >> wybory[i].first;
@@ -890,9 +956,9 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
     animacjaRuletkiEuropa(liczba);
     Pieniadze wygrana = 0;
     for (int i = 0; i < il_zakladow; ++i) {
-        if (WygranaDlaEuropa(liczba, wybory[i], zaklady[i].first)) {
-            Pieniadze wygrana_zaklad = zaklady[i].second + MnoznikEuropa(zaklady[i].first, zaklady[i].second);
-            cout << BOLD << GREEN << "Zakład " << (i + 1) << " wygrał! Otrzymujesz: $" << MnoznikEuropa(zaklady[i].first, zaklady[i].second) << endl;
+        if (Wygrana(liczba, wybory[i], zaklady[i].first)) {
+            Pieniadze wygrana_zaklad = zaklady[i].second + Mnoznik(zaklady[i].first, zaklady[i].second);
+            cout << BOLD << GREEN << "Zakład " << (i + 1) << " wygrał! Otrzymujesz: $" << Mnoznik(zaklady[i].first, zaklady[i].second) << endl;
             cout << RESET;
             wygrana += wygrana_zaklad;
         }
@@ -912,15 +978,461 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
     return pulaRundy;
 }
 
+
+//Część amerykańska
+void PlanszaAmeryka()
+{
+    cout << RESET;
+    cout << BRAZOWY << "    /-------------------------------------------------------------------------------------+" << RESET << endl;
+    cout << BRAZOWY << "   /   |" << RED << "   3  " << BRAZOWY << "|" << SZARY << "   6  " << BRAZOWY << "|" << RED << "   9  " << BRAZOWY << "|" << RED << "  12  " << BRAZOWY << "|" << SZARY << "  15  " << BRAZOWY << "|" << RED << "  18  " << BRAZOWY << "|" << RED << "  21  " << BRAZOWY << "|" << SZARY << "  24  " << BRAZOWY << "|" << RED << "  27  " << BRAZOWY << "|" << RED << "  30  " << BRAZOWY << "|" << SZARY << "  33  " << BRAZOWY << "|" << RED << "  36  " << BRAZOWY << "|" << RESET << "  Kolumna (1)" << endl;
+    cout << BRAZOWY << "  | " << GREEN << "00" << BRAZOWY << " |-----c2-----c4-----c6-----c8----c10----c12----c14----c16----c18----c20----c22------|" << RESET << endl;
+    cout << BRAZOWY << "  |----|" << SZARY << "   2  " << BRAZOWY << "|" << RED << "   5  " << BRAZOWY << "|" << SZARY << "   8  " << BRAZOWY << "|" << SZARY << "  11  " << BRAZOWY << "|" << RED << "  14  " << BRAZOWY << "|" << SZARY << "  17  " << BRAZOWY << "|" << SZARY << "  20  " << BRAZOWY << "|" << RED << "  23  " << BRAZOWY << "|" << SZARY << "  26  " << BRAZOWY << "|" << SZARY << "  29  " << BRAZOWY << "|" << RED << "  32  " << BRAZOWY << "|" << SZARY << "  35  " << BRAZOWY << "|" << RESET << "  Kolumna (2)" << endl;
+    cout << BRAZOWY << "  | " << GREEN << "0 " << BRAZOWY << " |-----c1-----c3-----c5-----c7-----c9----c11----c13----c15----c17----c19----c21------|" << RESET << endl;
+    cout << BRAZOWY << "   \\   |" << RED << "   1  " << BRAZOWY << "|" << SZARY << "   4  " << BRAZOWY << "|" << RED << "   7  " << BRAZOWY << "|" << SZARY << "  10  " << BRAZOWY << "|" << SZARY << "  13  " << BRAZOWY << "|" << RED << "  16  " << BRAZOWY << "|" << RED << "  19  " << BRAZOWY << "|" << SZARY << "  22  " << BRAZOWY << "|" << RED << "  25  " << BRAZOWY << "|" << SZARY << "  28  " << BRAZOWY << "|" << SZARY << "  31  " << BRAZOWY << "|" << RED << "  34  " << BRAZOWY << "|" << RESET << "  Kolumna (3)" << endl;
+    cout << BRAZOWY << "    \\-------------------------------------------------------------------------------------+" << RESET << endl;
+    cout << BRAZOWY << "       |      " << RESET << "Tuzin (1): 1-12" << BRAZOWY << "      |      " << RESET << "Tuzin (2): 13-24" << BRAZOWY << "     |      " << RESET << "Tuzin (3): 25-36" << BRAZOWY << "     |" << RESET << endl;
+    cout << BRAZOWY << "       |   " << RESET << "1 to 18" << BRAZOWY << "   |    " << RESET << "EVEN" << BRAZOWY << "     |     " << RED << " RED " << BRAZOWY << "   |   " << SZARY << " BLACK " << BRAZOWY << "   |      " << RESET << "ODD" << BRAZOWY << "    |   " << RESET << "19 to 36" << BRAZOWY << "  |" << RESET << endl;
+    cout << BRAZOWY << "       +------------------------------------------------------------------------------------+" << RESET << endl;
+}
+string WylosowanyKolorAmeryka(string liczba){
+    vector<string> czerwony = { "1", "3", "5", "7", "9", "12", "14", "16", "18", "19", "21", "23", "25", "27", "30", "32", "34", "36" };
+    if (liczba == "0" or liczba == "00") {
+        return "ZIELONY";
+    }
+    else if (find(czerwony.begin(), czerwony.end(), liczba) != czerwony.end()) {
+        return "CZERWONY";
+    }
+    else {
+        return "CZARNY";
+    }
+}
+void MenuRuletkaAmeryka()
+{
+    cout << CYAN;
+    cout << "   +-------------------------------------------+" << endl;
+    cout << "   |  1) Konkretna liczba (0 - 36)      [35:1] |" << endl;
+    cout << "   |  2) Kolor (" << RED << "Czerwone" << CYAN << " / " << SZARY << "Czarne" << CYAN << ")      [1:1]  |" << endl;
+    cout << "   |  3) Parzyste / Nieparzyste         [1:1]  |" << endl;
+    cout << "   |  4) Połowy (1-18 / 19-36)          [1:1]  |" << endl;
+    cout << "   |  5) Tuziny (1-12 / 13-24 / 25-36)  [2:1]  |" << endl;
+    cout << "   |     lub Kolumny (1, 2 lub 3)       [2:1]  |" << endl;
+    cout << "   |  6) Cztery liczby (Corner)         [8:1]  |" << endl;
+    cout << "   |  7) Dwie liczby (Pary)             [5:1]  |" << endl;
+    cout << "   |  8) Trzy liczby (Street)           [11:1] |" << endl;
+    cout << "   |  9) Sześć liczb (Six line)         [5:1]  |" << endl;
+    cout << "   |  10) Top Line (0, 00, 1, 2, 3)     [6:1]  |" << endl;
+    cout << "   +-------------------------------------------+" << endl;
+    cout << "Aby zakończyć grę, przy wpisywaniu ilości zakładów wpisz 0." << endl;
+    cout << "Zakłady wpisuj w formacie [typ] [stawka]" << endl;
+    cout << RESET;
+    cout << endl;
+}
+bool CzyPoprawnaParaAmeryka(int a, int b) {
+    if (a > b) {
+        swap(a, b);
+    }
+    vector<pair<int, int>> poprawnePary = {
+        { 0, 1 },{ 0, 2 },{ 0, 37 },{ 2, 37 },{ 3, 37 },
+        { 1, 2 },{ 2, 3 },{ 1, 4 },{ 2, 5 },{ 3, 6 },
+        { 4, 5 },{ 5, 6 },{ 4, 7 },{ 5, 8 },{ 6, 9 },
+        { 7, 8 },{ 8, 9 },{ 7, 10 },{ 8, 11 },{ 9, 12 },
+        { 10, 11 },{ 11, 12 },{ 10, 13 },{ 11, 14 },{ 12, 15 },
+        { 13, 14 },{ 14, 15 },{ 13, 16 },{ 14, 17 },{ 15, 18 },
+        { 16, 17 },{ 17, 18 },{ 16, 19 },{ 17, 20 },{ 18, 21 },
+        { 19, 20 },{ 20, 21 },{ 19, 22 },{ 20, 23 },{ 21, 24 },
+        { 22, 23 },{ 23, 24 },{ 22, 25 },{ 23, 26 },{ 24, 27 },
+        { 25, 26 },{ 26, 27 },{ 25, 28 },{ 26, 29 },{ 27, 30 },
+        { 28, 29 },{ 29, 30 },{ 28, 31 },{ 29, 32 },{ 30, 33 },
+        { 31, 32 },{ 32, 33 },{ 31, 34 },{ 32, 35 },{ 33, 36 },
+        { 34, 35 },{ 35, 36 }
+    };
+    return find(poprawnePary.begin(), poprawnePary.end(), make_pair(a, b)) != poprawnePary.end();
+}
+bool ParaAmeryka(int wylosowana, int a, int b) {
+    if (!CzyPoprawnaParaAmeryka(a, b)) {
+        return false;
+    }
+    return (wylosowana == a || wylosowana == b);
+}
+void banerLiczbaAmeryka()
+{
+    cout << BOLD << YELLOW << "  =============  O B S T A W   K O N K R E T N Ą   L I C Z B Ę  =============" << RESET << "\n\n";
+
+    cout << YELLOW << BOLD;
+    cout << R"(                           .-----------.                           )" << '\n';
+    cout << R"(                           | 0 - 36, 00|                           )" << '\n';
+    cout << R"(                           |           |                           )" << '\n';
+    cout << R"(                           |   ( ? )   |                           )" << '\n';
+    cout << R"(                           |           |                           )" << '\n';
+    cout << R"(                           |  [ 35:1 ] |                           )" << '\n';
+    cout << R"(                           '-----------'                           )" << '\n';
+    cout << RESET << '\n';
+}
+void banerTopLine()
+{
+    cout << BOLD << YELLOW << "  ============  O B S T A W   T O P   L I N E   ( 5   L I C Z B )  ============" << RESET << "\n\n";
+
+    cout << GREEN << BOLD;
+    cout << R"(                 .-----.-----.                                         )" << '\n';
+    cout << R"(                 |  00 |  3  |     * Pięć pierwszych liczb             )" << '\n';
+    cout << R"(                 |     +-----+     * Obejmuje: 0, 00, 1, 2, 3          )" << '\n';
+    cout << R"(                 |     |  2  |     * Wygrana: [ 6:1 ]                  )" << '\n';
+    cout << R"(                 |  0  +-----+                                         )" << '\n';
+    cout << R"(                 |     |  1  |                                         )" << '\n';
+    cout << R"(                 '-----'-----'                                         )" << '\n';
+    cout << RESET << '\n';
+}
+void animacjaRuletkiAmeryka(int wylosowanaLiczba)
+{
+    vector<int> kolo = {
+        0, 28, 9, 26, 30, 11, 7, 20, 32, 17, 5, 22, 34, 15, 3, 24, 36, 13, 1,
+        37, 27, 10, 25, 29, 12, 8, 19, 31, 18, 6, 21, 33, 16, 4, 23, 35, 14, 2
+    };
+    // Szukamy, pod którym indeksem w wektorze 'kolo' znajduje się wylosowana wcześniej liczba
+    int indeksDocelowy = 0;
+    for (int i = 0; i < kolo.size(); i++) {
+        if (kolo[i] == wylosowanaLiczba) {
+            indeksDocelowy = i;
+            break;
+        }
+    }
+    int kroki = 39; // Liczba przesunięć (klatek animacji) - ok. 1 pełny obrót koła
+    // Cofamy się o 'kroki' pozycji względem wyniku, aby po wykonaniu pętli
+    // kulka zatrzymała się dokładnie na 'indeksDocelowy'.
+    int aktualnyIndeks = ((indeksDocelowy - kroki) % 38 + 38) % 38; // Podwójne '% 38 + 38' zabezpiecza przed ujemnym wynikiem dzielenia modulo w C++.
+    cout << UKRYJ;
+    cout << CLEAR;
+    cout << "\033[?25l"; // Ukrywamy kursor
+
+    cout << BOLD << YELLOW;
+    cout << "  .=========================================================================.\n";
+    cout << "  |   *  *  *        K U L K A   W   R U C H U   -   L O S O W A N I E      |\n";
+    cout << "  '=========================================================================`\n";
+    cout << RESET << '\n';
+    // Główna pętla animacji rysująca kolejne klatki przesuwającego się paska
+    for (int k = 0; k <= kroki; ++k) {
+        cout << "\033[5;1H";
+
+        cout << YELLOW << BOLD << "                                      |                                      \n";
+        cout << "                                      v                                      \n" << RESET;
+        cout << "        +--------+--------+--------+--------+--------+--------+--------+     \n";
+        cout << "        |";
+
+        // Rysujemy 7 sąsiednich okienek: 3 po lewej (-3..-1), środkowe (0) oraz 3 po prawej (1..3)
+        for (int offset = -3; offset <= 3; ++offset) {
+            // Zawijamy indeks koła (po indeksie 37 wracamy na 0, a przed 0 idziemy na 37)
+            int idx = ((aktualnyIndeks + offset) % 38 + 38) % 38;
+            int num = kolo[idx];
+
+            string kolor = SZARY;
+            if (num == 0 || num == 37) {
+                kolor = GREEN;
+            }
+            else if (WylosowanyKolor(num) == "CZERWONY") {
+                kolor = RED;
+            }
+            // Środkowe pole (offset == 0) podświetlamy przez odwrócenie kolorów tła i tekstu
+            string podswietlenie = "";
+            if (offset == 0) {
+                podswietlenie = ZAMIENKOLORY;
+            }
+            // Wyrównujemy szerokość pola do 8 znaków (inne spacje dla liczb 1-cyfrowych i 2-cyfrowych)
+            string napis = "";
+            if (num == 37) {
+                napis = "   00   ";
+            }
+            else if (num < 10) {
+                napis = "   " + to_string(num) + "   ";
+            }
+            else {
+                napis = "  " + to_string(num) + "   ";
+            }
+            cout << BOLD << kolor << podswietlenie << napis << RESET << "|";
+        }
+        cout << "\n        +--------+--------+--------+--------+--------+--------+--------+     \n";
+        cout << YELLOW << BOLD << "                                      ^                                      \n";
+        cout << "                                      |                                      \n" << RESET;
+        // Komunikat pod paskiem zależny od tego, czy to ostatnia klatka animacji
+        if (k == kroki) {
+            string wynikTekst = (wylosowanaLiczba == 37) ? "00" : to_string(wylosowanaLiczba);
+            cout << "\n" << BOLD << GREEN << "                     >>> KULKA ZATRZYMALA SIE NA: " << wynikTekst << " <<<" << RESET << "\n\n";
+        }
+        else {
+            cout << "\n" << DIM << "                         Kulka tańczy, portfel drży...                     " << RESET << "\n\n";
+        }
+
+        // Symulacja zwalniania koła
+        int pauzaMs = 35;
+        if (k > 18) {
+            pauzaMs = 65;
+        }
+        if (k > 26) {
+            pauzaMs = 120;
+        }
+        if (k > 33) {
+            pauzaMs = 220;
+        }
+        if (k > 36) {
+            pauzaMs = 360;
+        }
+
+        this_thread::sleep_for(chrono::milliseconds(pauzaMs));
+        aktualnyIndeks = (aktualnyIndeks + 1) % 38;
+    }
+    cout << POKAZ;
+}
+Pieniadze zagrajWRuletkeAmeryka(Pieniadze stawka, mt19937_64& generator)
+{
+    Pieniadze pulaRundy = stawka;
+    MenuRuletkaAmeryka();
+    cout << "Twój aktualny bilans to: $" << pulaRundy << endl;
+    cout << "Ile zakładów chcesz postawic? (LIMIT: 5 zakładów na rundę)" << endl;
+    int il_zakladow;
+    cout << "Ilość zakładów: ";
+    cin >> il_zakladow;
+    while (cin.fail() or il_zakladow > 5 or il_zakladow < 0) {
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << "Błędna ilość zakładów. Wprowadź liczbę od 0 do 5: ";
+        cin >> il_zakladow;
+    }
+    if (il_zakladow == 0) {
+        cin.ignore(10000, '\n');
+        return stawka;
+    }
+    vector<string> typy_zakladow = { "A1", "A2", "A3", "B1", "B2", "B3", "B4", "B5", "B6", "B7"};
+    vector<string> typy_zakladow_spr;
+    vector<pair<int, int>> wybory(il_zakladow);
+    vector<pair<string, Pieniadze>> zaklady(il_zakladow);
+    int postawioneZaklady = 0;
+    cout << "Wprowadź swoje zakłady w formacie: [typ zakładu (1-10)] [stawka]" << endl;
+    for (int i = 0; i < il_zakladow; ++i) {
+        cout << CLEAR;
+        MenuRuletkaAmeryka();
+        cout << "Zakład " << (i + 1) << ": ";
+        string typ;
+        Pieniadze kwota;
+        cin >> typ >> kwota;
+        bool duplikat = true;
+        while (duplikat) {
+            duplikat = false;
+            if (typ == "2" and find(typy_zakladow_spr.begin(), typy_zakladow_spr.end(), "Kolor") != typy_zakladow_spr.end()) {
+                duplikat = true;
+            }
+            if (typ == "3" and find(typy_zakladow_spr.begin(), typy_zakladow_spr.end(), "Parzystość") != typy_zakladow_spr.end()) {
+                duplikat = true;
+            }
+            if (duplikat) {
+                cout << "Juz obstawiles ten zaklad w tej rundzie! Podaj inny [typ] [stawka]: ";
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cin >> typ >> kwota;
+            }
+        }
+        while (cin.fail()) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cout << "Błędny format! Podaj ponownie [typ zakładu] [stawka]: ";
+            cin >> typ >> kwota;
+        }
+        typ = RodzajZakladu(typ);
+        while (cin.fail() or typ == "" or kwota > pulaRundy or kwota < MinStawka(typ)) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            if (typ == "") {
+                cout << "Nieznany typ zakładu! Wybierz numer od 1 do 9 oraz kwotę: ";
+            }
+            else if (kwota > pulaRundy) {
+                cout << "Nie masz tyle w puli rundy (pozostało: $" << pulaRundy << "). Podaj ponownie [typ] [kwota]: ";
+            }
+            else if (kwota < MinStawka(typ)) {
+                cout << "Minimalna kwota dla tego zakładu to $" << MinStawka(typ) << ". Podaj ponownie [typ] [kwota]: ";
+            }
+            else {
+                cout << "Błędne dane! Podaj ponownie [typ (1-10)] [kwota]: ";
+            }
+            cin >> typ >> kwota;
+            typ = RodzajZakladu(typ);
+        }
+        while (kwota < MinStawka(typ)) {
+            cout << "Stawka jest zbyt niska. Minimalna stawka dla tego zakładu to: " << MinStawka(typ) << endl;
+            cout << "Podaj ponownie stawkę: " << endl;
+            cin >> kwota;
+        }
+        zaklady[i] = make_pair(typ, kwota);
+        pulaRundy = odejmij(pulaRundy, kwota);
+        cout << "Świetny wybór! W przypadku wygranej, poza tym co postawiłeś/aś, otrzymasz dodatkowo aż $" << Mnoznik(typ, kwota) << endl;
+        cout << "Podaj proszę gdzie chcesz postawić zakład " << endl;
+        cout << CLEAR;
+        if (typ == "A1") {
+            typy_zakladow_spr.push_back("Kolor");
+            banerKolor();
+            cout << "Dla koloru (Czerwony = 1, Czarny = 2): ";
+            cin >> wybory[i].first;
+            while (cin.fail() or (wybory[i].first != 1 and wybory[i].first != 2)) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Niepoprawny wybór. Proszę wpisać jeszcze raz." << endl;
+                cin >> wybory[i].first;
+            }
+        }
+        if (typ == "A2") {
+            typy_zakladow_spr.push_back("Parzystość");
+            banerParzyste();
+            cout << "Dla parzystości (Parzyste = 1, Nieparzyste = 2): ";
+            cin >> wybory[i].first;
+            while (cin.fail() or (wybory[i].first != 1 and wybory[i].first != 2)) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Niepoprawny wybór. Proszę wpisać jeszcze raz." << endl;
+                cin >> wybory[i].first;
+            }
+        }
+        if (typ == "A3") {
+            typy_zakladow_spr.push_back("Połowy");
+            banerPolowy();
+            cout << "Dla przedziału ([1-18] = 1, [19-36] = 2): ";
+            cin >> wybory[i].first;
+            while (cin.fail() or (wybory[i].first != 1 and wybory[i].first != 2)) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Niepoprawny wybór. Proszę wpisać jeszcze raz." << endl;
+                cin >> wybory[i].first;
+            }
+        }
+        if (typ == "B1") {
+            typy_zakladow_spr.push_back("Konkretna Liczba");
+            banerLiczbaAmeryka();
+            cout << "Podaj konkretną liczbę (0 - 36, dla 00 wpisz 37): ";
+            cin >> wybory[i].first;
+            while (cin.fail() or wybory[i].first < 0 or wybory[i].first > 37) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Niepoprawny wybór. Proszę wpisać jeszcze raz: ";
+                cin >> wybory[i].first;
+            }
+        }
+        if (typ == "B2") {
+            typy_zakladow_spr.push_back("Tuzin/Kolumna");
+            banerTuzinyKolumny();
+            cout << "Podaj odpowiednio 1 - Tuzin (1), 2 - Tuzin (2), 3 - Tuzin (3), 4 - Kolumna (1), 5 - Kolumna (2), 6 - Kolumna (3): ";
+            cin >> wybory[i].first;
+            while (cin.fail() or wybory[i].first < 1 or wybory[i].first > 6) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Niepoprawny wybór. Proszę wpisać jeszcze raz." << endl;
+                cin >> wybory[i].first;
+            }
+        }
+        if (typ == "B3") {
+            typy_zakladow_spr.push_back("Corner");
+            banerCorner();
+            PlanszaAmeryka();
+            cout << "Dla Cornerów podaj odpowiedni numer z przedziału (1-22): ";
+            cin >> wybory[i].first;
+            while (cin.fail() or wybory[i].first < 1 or wybory[i].first > 22) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Niepoprawny wybór. Proszę wpisać samą liczbę z przedziału 1-22: ";
+                cin >> wybory[i].first;
+            }
+        }
+        if (typ == "B4") {
+            typy_zakladow_spr.push_back("Para");
+            banerPary(true);
+            PlanszaAmeryka();
+            cout << "Dla Pary podaj dwie sąsiadujące liczby z planszy (oddzielone spacją): ";
+            cin >> wybory[i].first >> wybory[i].second;
+            while (cin.fail() or !CzyPoprawnaParaAmeryka(wybory[i].first, wybory[i].second)) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Te liczby nie tworza poprawnej pary na stole! Sprobuj ponownie (np. 1 2 lub 1 4): ";
+                cin >> wybory[i].first >> wybory[i].second;
+            }
+        }
+        if (typ == "B5") {
+            typy_zakladow_spr.push_back("Street");
+            banerStreet();
+            PlanszaAmeryka();
+            cout << "Dla Street podaj pierwsza liczbe z rzedu (1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34): ";
+            cin >> wybory[i].first;
+            while (cin.fail() or wybory[i].first < 1 or wybory[i].first > 34 or wybory[i].first % 3 != 1) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Niepoprawny wybor. Podaj liczbe z poczatku rzedu (1-34): ";
+                cin >> wybory[i].first;
+            }
+        }
+        if (typ == "B6") {
+            typy_zakladow_spr.push_back("SixLine");
+            banerSixLine();
+            PlanszaAmeryka();
+            cout << "Dla Six Line podaj pierwsza liczbe z dwoch rzedow (1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31)" << endl;
+            cin >> wybory[i].first;
+            while (cin.fail() or wybory[i].first < 1 or wybory[i].first > 31 or wybory[i].first % 3 != 1) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "Niepoprawny wybor. Podaj liczbe z poczatku Six Line: ";
+                cin >> wybory[i].first;
+            }
+        }
+        if (typ == "B7") {
+            typy_zakladow_spr.push_back("TopLine");
+            banerTopLine();
+            PlanszaAmeryka();
+            wybory[i].first = 0;
+            cout << "Zakład Top Line obejmuje liczby: 0, 00, 1, 2, 3." << endl;
+            this_thread::sleep_for(chrono::milliseconds(1500));
+        }
+
+    }
+    cin.ignore(10000, '\n'); //Czyszczenie znaku nowej linii z bufora cin przed powrotem do main()
+    cout << "Koniec zakładów, dziękuję! Oto podsumowanie Twoich zakładów:" << endl;
+    for (int i = 0; i < il_zakladow; i++) {
+        cout << typy_zakladow_spr[i] << " - " << zaklady[i].first << " - $" << zaklady[i].second << endl;
+    }
+    this_thread::sleep_for(chrono::milliseconds(2400));
+
+    int liczba = losuj(generator, 0, 37);
+    animacjaRuletkiAmeryka(liczba);
+    Pieniadze wygrana = 0;
+    for (int i = 0; i < il_zakladow; i++) {
+        if (Wygrana(liczba, wybory[i], zaklady[i].first)) {
+            Pieniadze wygrana_zaklad = zaklady[i].second + Mnoznik(zaklady[i].first, zaklady[i].second);
+            cout << BOLD << GREEN << "Zakład " << (i + 1) << " wygrał! Otrzymujesz: $" << Mnoznik(zaklady[i].first, zaklady[i].second) << endl;
+            cout << RESET;
+            wygrana += wygrana_zaklad;
+        }
+        else {
+            cout << "Zakład " << (i + 1) << " przegrał." << endl;
+        }
+    }
+    cout << endl;
+    cout << "Łączna wygrana: $" << wygrana << endl;
+    if (wygrana == 0) {
+        cout << "Niestety, tym razem nie udało się wygrać. Spróbuj ponownie!" << endl;
+    }
+    else {
+        pulaRundy = dodaj(pulaRundy, wygrana);
+        cout << "Gratulacje! Twój nowy bilans to: $" << pulaRundy << endl;
+    }
+    return pulaRundy;
+}
+
+
 int main()
 {
     SetConsoleCP(1250);
     SetConsoleOutputCP(1250);
     banerRuletka();
-    PowitanieRuletka();
-    SetConsoleCP(1250);
-    SetConsoleOutputCP(1250);
     Pieniadze bilans=0;
+    char wersja = PowitanieRuletka();
+    if (wersja == 'E') {
+		cout << "W takim razie, witamy w wersji EUROPEJSKIEJ ruletki!" << endl;
+    }
+    else {
+		cout << "W takim razie, witamy w wersji AMERYKAŃSKIEJ ruletki!" << endl;
+    }
     while (1) {
         try {
             bilans = wczytajBilans();
@@ -952,7 +1464,13 @@ int main()
             Pieniadze stawka = wczytajStawke(bilans);
             if (stawka == 0) break;
             Pieniadze nowyBilans = odejmij(bilans, stawka);
-            Pieniadze wyplata = zagrajWRuletkeEuropa(stawka, generator);
+			Pieniadze wyplata;
+            if (wersja == 'E') {
+                wyplata = zagrajWRuletkeEuropa(stawka, generator);
+            }
+            else {
+                wyplata = zagrajWRuletkeAmeryka(stawka, generator);
+            }
             nowyBilans = dodaj(nowyBilans, wyplata);
 
             zapiszBilans(nowyBilans);
