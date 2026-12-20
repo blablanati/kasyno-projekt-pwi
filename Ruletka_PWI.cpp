@@ -47,7 +47,7 @@ const string CALOSC_SCROLL = "\033[3J";
 const string KURSOR_KONIECL = "\033[0K";
 const string KURSOR_POCZL = "\033[1K";
 const string KURSOR_BEZKURSORA = "\033[2K";
-//wiDoczność kursora
+//widoczność kursora
 const string POKAZ = "\033[? 25l";	
 const string UKRYJ = "\033[? 25h";
 //alternatywny ekran
@@ -149,9 +149,11 @@ int losuj(mt19937_64& generator, int minimum, int maksimum) {
 //Część wspólna dla obu ruletek
 void pokazRozniceRuletki() {
     cout << BOLD << YELLOW << "\n=== RULETKA EUROPEJSKA VS AMERYKAŃSKA ===\n" << RESET;
+    cout << BOLD << KURSYWA;
     cout << "1. Liczba pól: Europejska ma 37 pól (0 oraz 1-36). Amerykańska ma 38 pól (dodatkowe 00).\n";
     cout << "2. Szanse wygranej: Wypłaty są identyczne, więc wersja europejska jest korzystniejsza dla gracza.\n";
     cout << "3. Dodatkowy zakład: W wersji amerykańskiej możesz obstawić piątkę (0, 00, 1, 2, 3) z wypłatą 6:1.\n\n";
+    cout << RESET;
 }
 char PowitanieRuletka()
 {
@@ -160,16 +162,20 @@ char PowitanieRuletka()
     cout << RESET;
     string pseudonim;
     cin >> pseudonim;
+    cout << BOLD << KURSYWA;
     cout << "Zaczynajmy więc! Zanim jednak przejdziemy dalej, wybierz proszę wariant ruletki, w który chcesz zagrać." << endl;
     cout << "Wybierz 'E' dla ruletki Europejskiej i 'A' dla amerykańskiej." << endl;
 	cout << "Jeśli chcesz się dowiedzieć jaka jest różnica między tymi wariantami, wpisz 'R'." << endl;
+    cout << RESET;
 	char opcja;
     cin >> opcja;
+    cout << CLEAR;
     opcja = static_cast<char>(toupper(static_cast<unsigned char>(opcja)));
     if (opcja == 'R') {
         pokazRozniceRuletki();
-		cout << "Teraz wybierz wariant ruletki, w który chcesz zagrać." << endl;
+		cout << BOLD << KURSYWA << "Teraz wybierz wariant ruletki, w który chcesz zagrać." << RESET << endl;
         cin >> opcja; 
+        cout << CLEAR;
         opcja = static_cast<char>(toupper(static_cast<unsigned char>(opcja))); 
         cin.ignore(10000, '\n');
     }
@@ -468,6 +474,7 @@ void banerPary(bool czyAmerykanska)
     cout << R"(                 '---------'   '---------'                             )" << '\n';
     cout << RESET << '\n';
 }
+//Wstawki z części amerykańskiej - potrzebne do funkcji wspólnych
 bool PiatkaAmeryka(int WylosowanaLiczba) {
     vector<int> piatka = { 0, 1, 2, 3, 37 };
     if (find(piatka.begin(), piatka.end(), WylosowanaLiczba) != piatka.end()) {
@@ -476,7 +483,34 @@ bool PiatkaAmeryka(int WylosowanaLiczba) {
     else {
         return false;
     }
-} //wstawka z części amerykańskiej - potrzebna do ostatniego warunku funkcji Wygrana()
+}
+bool CzyPoprawnaParaAmeryka(int a, int b) {
+    if (a > b) {
+        swap(a, b);
+    }
+    vector<pair<int, int>> poprawnePary = {
+        { 0, 1 },{ 0, 2 },{ 0, 37 },{ 2, 37 },{ 3, 37 },
+        { 1, 2 },{ 2, 3 },{ 1, 4 },{ 2, 5 },{ 3, 6 },
+        { 4, 5 },{ 5, 6 },{ 4, 7 },{ 5, 8 },{ 6, 9 },
+        { 7, 8 },{ 8, 9 },{ 7, 10 },{ 8, 11 },{ 9, 12 },
+        { 10, 11 },{ 11, 12 },{ 10, 13 },{ 11, 14 },{ 12, 15 },
+        { 13, 14 },{ 14, 15 },{ 13, 16 },{ 14, 17 },{ 15, 18 },
+        { 16, 17 },{ 17, 18 },{ 16, 19 },{ 17, 20 },{ 18, 21 },
+        { 19, 20 },{ 20, 21 },{ 19, 22 },{ 20, 23 },{ 21, 24 },
+        { 22, 23 },{ 23, 24 },{ 22, 25 },{ 23, 26 },{ 24, 27 },
+        { 25, 26 },{ 26, 27 },{ 25, 28 },{ 26, 29 },{ 27, 30 },
+        { 28, 29 },{ 29, 30 },{ 28, 31 },{ 29, 32 },{ 30, 33 },
+        { 31, 32 },{ 32, 33 },{ 31, 34 },{ 32, 35 },{ 33, 36 },
+        { 34, 35 },{ 35, 36 }
+    };
+    return find(poprawnePary.begin(), poprawnePary.end(), make_pair(a, b)) != poprawnePary.end();
+}
+bool ParaAmeryka(int wylosowana, int a, int b) {
+    if (!CzyPoprawnaParaAmeryka(a, b)) {
+        return false;
+    }
+    return (wylosowana == a || wylosowana == b);
+}
 bool Wygrana(int WylosowanaLiczba, pair<int, int> Wybor, string typ) {
     int PodanaLiczba = Wybor.first;
     if (typ == "A1") {
@@ -1026,33 +1060,6 @@ void MenuRuletkaAmeryka()
     cout << "Zakłady wpisuj w formacie [typ] [stawka]" << endl;
     cout << RESET;
     cout << endl;
-}
-bool CzyPoprawnaParaAmeryka(int a, int b) {
-    if (a > b) {
-        swap(a, b);
-    }
-    vector<pair<int, int>> poprawnePary = {
-        { 0, 1 },{ 0, 2 },{ 0, 37 },{ 2, 37 },{ 3, 37 },
-        { 1, 2 },{ 2, 3 },{ 1, 4 },{ 2, 5 },{ 3, 6 },
-        { 4, 5 },{ 5, 6 },{ 4, 7 },{ 5, 8 },{ 6, 9 },
-        { 7, 8 },{ 8, 9 },{ 7, 10 },{ 8, 11 },{ 9, 12 },
-        { 10, 11 },{ 11, 12 },{ 10, 13 },{ 11, 14 },{ 12, 15 },
-        { 13, 14 },{ 14, 15 },{ 13, 16 },{ 14, 17 },{ 15, 18 },
-        { 16, 17 },{ 17, 18 },{ 16, 19 },{ 17, 20 },{ 18, 21 },
-        { 19, 20 },{ 20, 21 },{ 19, 22 },{ 20, 23 },{ 21, 24 },
-        { 22, 23 },{ 23, 24 },{ 22, 25 },{ 23, 26 },{ 24, 27 },
-        { 25, 26 },{ 26, 27 },{ 25, 28 },{ 26, 29 },{ 27, 30 },
-        { 28, 29 },{ 29, 30 },{ 28, 31 },{ 29, 32 },{ 30, 33 },
-        { 31, 32 },{ 32, 33 },{ 31, 34 },{ 32, 35 },{ 33, 36 },
-        { 34, 35 },{ 35, 36 }
-    };
-    return find(poprawnePary.begin(), poprawnePary.end(), make_pair(a, b)) != poprawnePary.end();
-}
-bool ParaAmeryka(int wylosowana, int a, int b) {
-    if (!CzyPoprawnaParaAmeryka(a, b)) {
-        return false;
-    }
-    return (wylosowana == a || wylosowana == b);
 }
 void banerLiczbaAmeryka()
 {
