@@ -9,7 +9,6 @@
 #include <stdexcept>
 #include <thread>
 #include <chrono>
-#include <windows.h>
 #include <cctype>
 using namespace std;
 using Pieniadze = unsigned long long;
@@ -169,15 +168,15 @@ char PowitanieRuletka()
     cout << RESET;
 	char opcja;
     cin >> opcja;
+    cin.ignore(10000, '\n');
     cout << CLEAR;
     opcja = static_cast<char>(toupper(static_cast<unsigned char>(opcja)));
     if (opcja == 'R') {
         pokazRozniceRuletki();
 		cout << BOLD << KURSYWA << "Teraz wybierz wariant ruletki, w który chcesz zagrać." << RESET << endl;
-        cin >> opcja; 
+        cin >> opcja;
         cout << CLEAR;
         opcja = static_cast<char>(toupper(static_cast<unsigned char>(opcja))); 
-        cin.ignore(10000, '\n');
     }
     return opcja;
 }
@@ -314,12 +313,14 @@ vector<string> Corner(int liczba) {
         { 31 ,32 ,34 ,35 },
         { 32 ,33 ,35 ,36 }, };
     vector<string> trafione;
-    for (int i = 0; i < cornery.size(); i++) {
+    int rozmiar = static_cast<int>(cornery.size());
+    for (int i = 0; i < rozmiar; i++) {
         if (find(cornery[i].begin(), cornery[i].end(), liczba) != cornery[i].end()) {
             trafione.push_back("c" + to_string(i + 1));
         }
     }
     return trafione;
+
 }
 int Street(int liczba) {
     if (liczba < 1 || liczba > 36) {
@@ -584,7 +585,8 @@ bool Wygrana(int WylosowanaLiczba, pair<int, int> Wybor, string typ) {
     }
     if (typ == "B3") {
         string trafione = "c" + to_string(PodanaLiczba);
-        if (find(Corner(WylosowanaLiczba).begin(), Corner(WylosowanaLiczba).end(), trafione) != Corner(WylosowanaLiczba).end()) {
+        vector<string> trafioneCornery = Corner(WylosowanaLiczba);
+        if (find(trafioneCornery.begin(), trafioneCornery.end(), trafione) != trafioneCornery.end()) {
             return true;
         }
         else {
@@ -609,7 +611,6 @@ bool Wygrana(int WylosowanaLiczba, pair<int, int> Wybor, string typ) {
 	}
     return false;
 }
-
 
 //Część Europejska
 void PlanszaEuropa()
@@ -695,7 +696,8 @@ void animacjaRuletkiEuropa(int wylosowanaLiczba)
     };
     // Szukamy, pod którym indeksem w wektorze 'kolo' znajduje się wylosowana wcześniej liczba
     int indeksDocelowy = 0;
-    for (int i = 0; i < kolo.size(); i++) {
+    int rozmiar = static_cast<int>(kolo.size());
+    for (int i = 0; i < rozmiar; i++) {
         if (kolo[i] == wylosowanaLiczba) {
             indeksDocelowy = i;
             break;
@@ -791,6 +793,7 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
     int il_zakladow;
     cout << "Ilość zakładów: ";
     cin >> il_zakladow;
+    cin.ignore(1000, '\n'); 
     while (cin.fail() or il_zakladow > 5 or il_zakladow < 0) {
         cin.clear();
         cin.ignore(10000, '\n');
@@ -805,7 +808,6 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
 	vector<string> typy_zakladow_spr;
 	vector<pair<int, int>> wybory(il_zakladow);
     vector<pair<string, Pieniadze>> zaklady(il_zakladow);
-    int postawioneZaklady = 0;
     cout << "Wprowadź swoje zakłady w formacie: [typ zakładu (1-9)] [stawka]" << endl;
     for (int i = 0; i < il_zakladow; ++i) {
         cout << CLEAR;
@@ -1012,7 +1014,6 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
     return pulaRundy;
 }
 
-
 //Część amerykańska
 void PlanszaAmeryka()
 {
@@ -1097,7 +1098,8 @@ void animacjaRuletkiAmeryka(int wylosowanaLiczba)
     };
     // Szukamy, pod którym indeksem w wektorze 'kolo' znajduje się wylosowana wcześniej liczba
     int indeksDocelowy = 0;
-    for (int i = 0; i < kolo.size(); i++) {
+    int rozmiar = static_cast<int>(kolo.size());
+    for (int i = 0; i < rozmiar; i++) {
         if (kolo[i] == wylosowanaLiczba) {
             indeksDocelowy = i;
             break;
@@ -1197,6 +1199,7 @@ Pieniadze zagrajWRuletkeAmeryka(Pieniadze stawka, mt19937_64& generator)
     int il_zakladow;
     cout << "Ilość zakładów: ";
     cin >> il_zakladow;
+    cin.ignore(10000, '\n');
     while (cin.fail() or il_zakladow > 5 or il_zakladow < 0) {
         cin.clear();
         cin.ignore(10000, '\n');
@@ -1211,7 +1214,6 @@ Pieniadze zagrajWRuletkeAmeryka(Pieniadze stawka, mt19937_64& generator)
     vector<string> typy_zakladow_spr;
     vector<pair<int, int>> wybory(il_zakladow);
     vector<pair<string, Pieniadze>> zaklady(il_zakladow);
-    int postawioneZaklady = 0;
     cout << "Wprowadź swoje zakłady w formacie: [typ zakładu (1-10)] [stawka]" << endl;
     for (int i = 0; i < il_zakladow; ++i) {
         cout << CLEAR;
@@ -1426,11 +1428,9 @@ Pieniadze zagrajWRuletkeAmeryka(Pieniadze stawka, mt19937_64& generator)
     return pulaRundy;
 }
 
-
 int main()
 {
-    SetConsoleCP(1250);
-    SetConsoleOutputCP(1250);
+    cout << CLEAR;
     banerRuletka();
     Pieniadze bilans=0;
     char wersja = PowitanieRuletka();
