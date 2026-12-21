@@ -53,6 +53,8 @@ const string UKRYJ = "\033[? 25h";
 const string NOWY = "\033[? 1049h";
 const string WROC = "\033[? 1049l";
 
+struct PowrotDoMenu {};
+
 Pieniadze dodaj(Pieniadze a, Pieniadze b) {
     if (a > LIMIT - b) {
         throw overflow_error("Przekroczono limit pieniedzy.");
@@ -115,10 +117,13 @@ void zapiszBilans(Pieniadze bilans) {
 }
 Pieniadze wczytajStawke(Pieniadze bilans) {
     while (true) {
-        cout << BOLD << KURSYWA << "\nTwoj bilans: " << bilans << "\nPodaj stawkę, jaką chcesz grać w ruletkę (minimum " << MIN_STAWKA << ", 0 = wyjście): "<< RESET;
+        cout << BOLD << KURSYWA << "\nTwoj bilans: " << bilans << "\nPodaj stawkę, jaką chcesz grać w ruletkę (minimum " << MIN_STAWKA << ", 0 = powrót do menu): " << RESET;
         string tekst;
         if (!getline(cin, tekst)) {
             return 0; // Koniec strumienia (EOF)
+        }
+        while (!tekst.empty() && (tekst.back() == '\r' || tekst.back() == ' ' || tekst.back() == '\t')) {
+            tekst.pop_back();
         }
         try {
             Pieniadze stawka = tekstNaLiczbe(tekst);
@@ -154,32 +159,57 @@ void pokazRozniceRuletki() {
     cout << "3. Dodatkowy zakład: W wersji amerykańskiej możesz obstawić piątkę (0, 00, 1, 2, 3) z wypłatą 6:1.\n\n";
     cout << RESET;
 }
-char PowitanieRuletka()
+void PowitanieRuletka()
 {
     cout << BOLD << KURSYWA;
     cout << "Witaj w grze Ruletka! Jestem Krysia i będę dzisiaj Twoim krupierem! Wpisz proszę swój pseudonim i zaczynajmy!" << endl;
     cout << RESET;
     string pseudonim;
-    cin >> pseudonim;
-    cout << BOLD << KURSYWA;
-    cout << "Zaczynajmy więc! Zanim jednak przejdziemy dalej, wybierz proszę wariant ruletki, w który chcesz zagrać." << endl;
-    cout << "Wybierz 'E' dla ruletki Europejskiej i 'A' dla amerykańskiej." << endl;
-	cout << "Jeśli chcesz się dowiedzieć jaka jest różnica między tymi wariantami, wpisz 'R'." << endl;
-    cout << RESET;
-	char opcja;
-    cin >> opcja;
-    cin.ignore(10000, '\n');
+    getline(cin, pseudonim);
     cout << CLEAR;
-    opcja = static_cast<char>(toupper(static_cast<unsigned char>(opcja)));
-    if (opcja == 'R') {
-        pokazRozniceRuletki();
-		cout << BOLD << KURSYWA << "Teraz wybierz wariant ruletki, w który chcesz zagrać." << RESET << endl;
-        cin >> opcja;
-        cout << CLEAR;
-        opcja = static_cast<char>(toupper(static_cast<unsigned char>(opcja))); 
-    }
-    return opcja;
 }
+void banerRuletka()
+{
+    cout << BOLD << YELLOW;
+    cout << R"(   ____  _   _ _     _____ _____ _  __    _    )" << '\n';
+    cout << R"(  |  _ \| | | | |   | ____|_   _| |/ /   / \   )" << '\n';
+    cout << R"(  | |_) | | | | |   |  _|   | | | ' /   / _ \  )" << '\n';
+    cout << R"(  |  _ <| |_| | |___| |___  | | | . \  / ___ \ )" << '\n';
+    cout << R"(  |_| \_\\___/|_____|_____| |_| |_|\_\/_/   \_\)" << '\n';
+    cout << RESET << '\n';
+}
+char wybierzWariantRuletki()
+{
+    while (true) {
+        banerRuletka(); 
+        cout << BOLD << KURSYWA;
+        cout << "Wybierz proszę wariant ruletki, w który chcesz zagrać:" << endl;
+        cout << "  'E' - Ruletka Europejska" << endl;
+        cout << "  'A' - Ruletka Amerykańska" << endl;
+        cout << "  'R' - Różnice między wariantami" << endl;
+        cout << "  'W' - Wyjście z gry" << endl;
+        cout << RESET;
+        string linia;
+        if (!getline(cin, linia)) {
+            return 'W';
+        }
+        cout << CLEAR;
+        char opcja = linia.empty() ? ' ' : static_cast<char>(toupper(static_cast<unsigned char>(linia[0])));
+        if (opcja == 'R') {
+            banerRuletka(); 
+            pokazRozniceRuletki();
+            cout << DIM << "Naciśnij Enter, aby wrócić do menu..." << RESET;
+            getline(cin, linia);
+            cout << CLEAR;
+            continue;
+        }
+        if (opcja == 'E' || opcja == 'A' || opcja == 'W') {
+            return opcja;
+        }
+        cout << RED << "Nieznana opcja! Wybierz E, A, R lub W.\n\n" << RESET;
+    }
+}
+
 Pieniadze Mnoznik(string zaklad, Pieniadze stawka) {
     if (zaklad == "A1" or zaklad == "A2" or zaklad == "A3") { //kolor; parzystosc(nieparzystosc); niskie(lub wysokie)
         return 1 * stawka;
@@ -443,16 +473,6 @@ void banerSixLine()
     cout << R"(                 +-------+-------+     * Wygrana: [ 5:1 ]              )" << '\n';
     cout << R"(                 |  [1]  )" << YELLOW << "()" << MAGENTA << R"( [4]  |                                     )" << '\n';
     cout << R"(                 '-------'-------'                                     )" << '\n';
-    cout << RESET << '\n';
-}
-void banerRuletka()
-{
-    cout << BOLD << YELLOW;
-    cout << R"(   ____  _   _ _     _____ _____ _  __    _    )" << '\n';
-    cout << R"(  |  _ \| | | | |   | ____|_   _| |/ /   / \   )" << '\n';
-    cout << R"(  | |_) | | | | |   |  _|   | | | ' /   / _ \  )" << '\n';
-    cout << R"(  |  _ <| |_| | |___| |___  | | | . \  / ___ \ )" << '\n';
-    cout << R"(  |_| \_\\___/|_____|_____| |_| |_|\_\/_/   \_\)" << '\n';
     cout << RESET << '\n';
 }
 void banerPary(bool czyAmerykanska)
@@ -801,8 +821,7 @@ Pieniadze zagrajWRuletkeEuropa(Pieniadze stawka, mt19937_64& generator)
         cin >> il_zakladow;
     }
     if (il_zakladow == 0) {
-        cin.ignore(10000, '\n');
-        return stawka;
+        throw PowrotDoMenu{};
     }
     vector<string> typy_zakladow = { "A1", "A2", "A3", "B1", "B2", "B3", "B4", "B5", "B6" };
 	vector<string> typy_zakladow_spr;
@@ -1207,8 +1226,7 @@ Pieniadze zagrajWRuletkeAmeryka(Pieniadze stawka, mt19937_64& generator)
         cin >> il_zakladow;
     }
     if (il_zakladow == 0) {
-        cin.ignore(10000, '\n');
-        return stawka;
+        throw PowrotDoMenu{};
     }
     vector<string> typy_zakladow = { "A1", "A2", "A3", "B1", "B2", "B3", "B4", "B5", "B6", "B7"};
     vector<string> typy_zakladow_spr;
@@ -1432,14 +1450,8 @@ int main()
 {
     cout << CLEAR;
     banerRuletka();
-    Pieniadze bilans=0;
-    char wersja = PowitanieRuletka();
-    if (wersja == 'E') {
-		cout << "W takim razie, witamy w wersji EUROPEJSKIEJ ruletki!" << endl;
-    }
-    else {
-		cout << "W takim razie, witamy w wersji AMERYKAŃSKIEJ ruletki!" << endl;
-    }
+    Pieniadze bilans = 0;
+    PowitanieRuletka();
     while (1) {
         try {
             bilans = wczytajBilans();
@@ -1453,52 +1465,71 @@ int main()
         if (!getline(cin, odpowiedz) or odpowiedz == "q" or odpowiedz == "Q") {
             return 1;
         }
-    } 
+    }
     random_device zrodloLosowosci;
     mt19937_64 generator(zrodloLosowosci());
+    // Zewnętrzna pętla: Menu wyboru wersji ruletki
     while (true) {
-        if (bilans < MIN_STAWKA) {
-            cout << "\n" << YELLOW << "Zostało Ci za mało na minimalną stawkę. Bilans zostaje zresetowany do " << BILANS_PO_RESECIE << ". Pozdrawiam." << RESET << "\n";
-            bilans = BILANS_PO_RESECIE;
+        char wersja = wybierzWariantRuletki();
+        if (wersja == 'W') {
+            cout << BOLD << YELLOW << "Dziękujemy za grę! Do zobaczenia!\n" << RESET;
+            break;
+        }
+
+        if (wersja == 'E') {
+            cout << "W takim razie, witamy w wersji EUROPEJSKIEJ ruletki!" << endl;
+        }
+        else {
+            cout << "W takim razie, witamy w wersji AMERYKAŃSKIEJ ruletki!" << endl;
+        }
+        // Wewnętrzna pętla: Rozgrywka w wybranym wariancie
+        while (true) {
+            if (bilans < MIN_STAWKA) {
+                cout << "\n" << YELLOW << "Zostało Ci za mało na minimalną stawkę. Bilans zostaje zresetowany do " << BILANS_PO_RESECIE << ". Pozdrawiam." << RESET << "\n";
+                bilans = BILANS_PO_RESECIE;
+                try {
+                    zapiszBilans(bilans);
+                }
+                catch (const exception& blad) {
+                    cout << RED << "Nie udało się zapisać resetu: " << blad.what() << RESET << '\n';
+                }
+            }
             try {
-                zapiszBilans(bilans);
+                Pieniadze stawka = wczytajStawke(bilans);
+                if (stawka == 0) {
+                    cout << CLEAR;
+                    break; // Wychodzi z pętli rozgrywki i wraca do wybierzWariantRuletki()
+                }
+                Pieniadze nowyBilans = odejmij(bilans, stawka);
+                Pieniadze wyplata;
+                if (wersja == 'E') {
+                    wyplata = zagrajWRuletkeEuropa(stawka, generator);
+                }
+                else {
+                    wyplata = zagrajWRuletkeAmeryka(stawka, generator);
+                }
+                nowyBilans = dodaj(nowyBilans, wyplata);
+
+                zapiszBilans(nowyBilans);
+                bilans = nowyBilans;
+
+                cout << "Nowy bilans:" << BOLD << GREEN << bilans << RESET << '\n';
+            }
+            catch (const overflow_error&) {
+                cout << YELLOW << "Bilans zostaje zresetowany do " << BILANS_PO_RESECIE << ". Pozdrawiam." << RESET << "\n";
+                bilans = BILANS_PO_RESECIE;
+                try {
+                    zapiszBilans(bilans);
+                }
+                catch (const exception& blad) {
+                    cout << RED << "Nie udało się zapisać resetu: " << blad.what() << RESET << '\n';
+                }
             }
             catch (const exception& blad) {
-                cout << RED << "Nie udało się zapisać resetu: " << blad.what() << RESET << '\n';
+                cout << "\n" << BOLD << RED << "Błąd: " << RESET << RED << blad.what() << RESET << '\n';
+                cout << DIM << "Runda anulowana. Spróbuj jeszcze raz." << RESET << "\n";
             }
-        }
-        try {
-            Pieniadze stawka = wczytajStawke(bilans);
-            if (stawka == 0) break;
-            Pieniadze nowyBilans = odejmij(bilans, stawka);
-			Pieniadze wyplata;
-            if (wersja == 'E') {
-                wyplata = zagrajWRuletkeEuropa(stawka, generator);
-            }
-            else {
-                wyplata = zagrajWRuletkeAmeryka(stawka, generator);
-            }
-            nowyBilans = dodaj(nowyBilans, wyplata);
-
-            zapiszBilans(nowyBilans);
-            bilans = nowyBilans;
-
-            cout << "Nowy bilans:" << BOLD << GREEN << bilans << RESET << '\n';
-        }
-        catch (const overflow_error&) {
-            cout << YELLOW << "Bilans zostaje zresetowany do " << BILANS_PO_RESECIE << ". Pozdrawiam." << RESET << "\n";
-            bilans = BILANS_PO_RESECIE;
-            try {
-                zapiszBilans(bilans);
-            }
-            catch (const exception& blad) {
-                cout << RED << "Nie udało się zapisać resetu: " << blad.what() << RESET << '\n';
-            }
-        }
-        catch (const exception& blad) {
-            cout << "\n" << BOLD << RED << "Błąd: " << RESET << RED << blad.what() << RESET << '\n';
-            cout << DIM << "Runda anulowana. Spróbuj jeszcze raz." << RESET << "\n";
         }
     }
-	return 0;
+    return 0;
 }
