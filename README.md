@@ -93,7 +93,7 @@ chmod +x menu.sh
 | Poker | Krystian |
 | Plinko | Szymon |
 | Ruletka | Krysia |
-| Sloty | (?) |
+| Sloty | Paulina |
 
 ---
 
@@ -105,6 +105,7 @@ chmod +x menu.sh
 - [ ] Poker (Krystian)
 - [ ] Plinko (Szymon1)
 - [ ] Ruletka (Krysia)
+- [ ] Sloty (Paulina)
 
 ---
 
