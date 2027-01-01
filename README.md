@@ -30,7 +30,7 @@ g++ -O3 -DVSC_DEBUG -Wall -Wextra -pedantic -std=c++20 \
     program.cpp -o Executable && ./Executable
 ```
 
-Jeżeli program się nie kompiluje, to albo instalujecie `libasan` i `libubsan`, albo usuwacie flagę `-fsanitize=...`.
+Jeżeli program się nie kompiluje, to albo instalujecie `libasan` i `libubsan`, albo usuwacie flagę `-fsanitize=...`. Kompilacja docelowa nie będzie oczywiście nazywała się Executable, ale na potrzeby lokalnego uruchomienia unikamy literówek i starych wersji programu.
 
 ---
 
@@ -89,7 +89,7 @@ chmod +x menu.sh
 | Gra | Autor |
 |---|---|
 | Orzeł i reszka(szablon) | Natalia |
-| Blackjack / oczko | S_Ostalski |
+| Blackjack / oczko | S_Ostalecki |
 | Poker | Krystian |
 | Plinko | Szymon |
 | Ruletka | Krysia |
@@ -103,7 +103,7 @@ chmod +x menu.sh
 - [ ] Dodatkowy review szablonu (MG)
 - [ ] Blackjack (SO)
 - [ ] Poker (Krystian)
-- [ ] Plinko (Szymon2)
+- [ ] Plinko (Szymon1)
 - [ ] Ruletka (Krysia)
 
 ---
